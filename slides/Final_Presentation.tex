@@ -1,0 +1,529 @@
+\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
+\usepackage{tikz,booktabs,graphicx,amsmath,amssymb,array,multirow}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+% ---------- palette (same as the Phase 2 deck) ----------
+\definecolor{navy}{RGB}{18,53,91}
+\definecolor{accent}{RGB}{211,47,47}
+\definecolor{ours}{RGB}{211,47,47}
+\definecolor{good}{RGB}{46,125,50}
+\definecolor{mute}{RGB}{110,118,126}
+\definecolor{soft}{RGB}{238,242,247}
+\definecolor{softred}{RGB}{252,236,236}
+\definecolor{softgreen}{RGB}{232,245,233}
+
+% ---------- theme ----------
+\usetheme{default}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{normal text}{fg=black!85}
+\setbeamercolor{itemize item}{fg=accent}
+\setbeamercolor{itemize subitem}{fg=navy}
+\setbeamercolor{enumerate item}{fg=accent}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\small\raise0.1ex\hbox{$\blacktriangleright$}}
+\setbeamertemplate{itemize subitem}{\scriptsize$\circ$}
+\setbeamertemplate{enumerate item}{\bfseries\insertenumlabel}
+\setbeamerfont{itemize/enumerate body}{size=\small}
+\setbeamertemplate{frametitle}{%
+  \vspace{4pt}\hspace*{-1pt}{\usebeamercolor[fg]{structure}\large\bfseries\insertframetitle}\par
+  \vspace{-3pt}{\color{accent}\rule{2.2cm}{1.6pt}\color{navy!20}\rule{\dimexpr\textwidth-2.2cm}{0.6pt}}\par\vspace{2pt}}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.62\paperwidth,ht=2.4ex,dp=1ex,left,leftskip=1em]{footline}
+    \scriptsize\color{mute}Kumar \& Joshi \quad|\quad COL7524 \quad|\quad IIT Delhi
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.38\paperwidth,ht=2.4ex,dp=1ex,right,rightskip=1em]{footline}
+    \scriptsize\color{mute}Final \quad \textbf{\insertframenumber}\,/\,\inserttotalframenumber
+  \end{beamercolorbox}}\vskip3pt}
+
+% ---------- helpers ----------
+\newcommand{\ok}{{\color{good}$\checkmark$}}
+\newcommand{\no}{{\color{accent}$\times$}}
+\newcommand{\hl}[1]{{\color{accent}\bfseries #1}}
+\newcommand{\smallnote}[1]{\par\vspace{2pt}{\scriptsize\color{mute}#1\par}}
+\newcommand{\bigbox}[1]{\begin{tikzpicture}\node[draw=navy!40,fill=soft,rounded corners=5pt,inner sep=6pt,text width=0.9\textwidth,font=\normalsize,align=center]{#1};\end{tikzpicture}}
+\renewcommand{\arraystretch}{1.13}
+\tikzset{
+  b/.style={draw=navy!70,fill=soft,rounded corners=4pt,align=center,font=\footnotesize,inner sep=4pt,minimum height=0.9cm},
+  o/.style={draw=accent,fill=softred,rounded corners=4pt,align=center,font=\footnotesize,inner sep=4pt,minimum height=0.9cm,thick},
+  d/.style={draw=mute,fill=white,dashed,rounded corners=4pt,align=center,font=\footnotesize,inner sep=4pt,minimum height=0.9cm},
+  a/.style={-{Stealth[length=2.2mm]},thick,navy!70},
+}
+
+\begin{document}
+
+%----------------------------------------------------------------- 1
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[navy] (current page.south west) rectangle (current page.north east);
+  \fill[navy!85!white] ([xshift=-4.4cm]current page.south east) rectangle (current page.north east);
+  \begin{scope}
+    \clip ([xshift=-4.4cm]current page.south east) rectangle (current page.north east);
+    \foreach \r/\o in {1.2/40,2.4/30,3.6/22,4.8/15,6.0/10,7.2/7}{
+      \draw[white!\o!navy,line width=1.6pt] ([xshift=-1.2cm,yshift=1.6cm]current page.south east) circle (\r);}
+    \fill[white] ([xshift=-1.2cm,yshift=1.6cm]current page.south east) circle (0.13);
+  \end{scope}
+  \fill[accent] (current page.north west) rectangle ([xshift=0.35cm]current page.south west);
+  \node[anchor=north west,text=white,text width=10.4cm,align=left] at ([xshift=1.2cm,yshift=-1.0cm]current page.north west)
+    {{\color{white!70!navy}\small\bfseries\scshape COL7524 \;$\cdot$\; Advanced Computer Networks \;$\cdot$\; Final}\\[10pt]
+     {\fontsize{20}{24}\selectfont\bfseries Calibrated, Handover-Aware 5G Throughput Forecasting}\\[4pt]
+     {\fontsize{20}{24}\selectfont\bfseries\color{white!80!accent} for Adaptive Video Streaming}};
+  \fill[accent] ([xshift=1.2cm,yshift=-4.3cm]current page.north west) rectangle ++(2.4cm,0.07cm);
+  \node[anchor=north west,text=white!90!navy,text width=10.4cm,align=left] at ([xshift=1.2cm,yshift=-4.6cm]current page.north west)
+    {{\large Extending \emph{Vivisecting Mobility Management in 5G Cellular Networks} (ACM SIGCOMM 2022)}};
+  \node[anchor=south west,text=white,text width=10.4cm,align=left] at ([xshift=1.2cm,yshift=0.55cm]current page.south west)
+    {{\Large\bfseries Hemant Kumar}\\[3pt]
+     {\Large\bfseries Karan Joshi}\\[6pt]
+     {\color{white!80!navy}Department of Computer Science and Engineering, IIT Delhi}\\
+     {\color{white!80!navy}Final Project Presentation \;$\cdot$\; November 2026}};
+\end{tikzpicture}
+\end{frame}
+
+
+%----------------------------------------------------------------- 2
+\begin{frame}{Why this matters: handovers break 5G video}
+\begin{columns}[c]
+\begin{column}{0.33\textwidth}
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item The player picks each chunk's bitrate from a \hl{throughput guess}
+\item Guess too high $\rightarrow$ buffer empties $\rightarrow$ \hl{stall}
+\item Near a handover the error more than doubles, for \emph{every} model type
+\end{itemize}
+\end{column}
+\begin{column}{0.65\textwidth}
+\includegraphics[width=0.92\textwidth]{figs_slides/f_handover.pdf}
+\end{column}
+\end{columns}
+\vspace{2pt}
+\centering\bigbox{A better forecaster alone cannot avoid this. The player needs to know \textbf{how wrong} the guess can be.}
+\end{frame}
+
+%----------------------------------------------------------------- 3
+\begin{frame}{The base paper: Vivisecting 5G mobility (SIGCOMM 2022)}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\textbf{\color{navy}What the paper does}
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item US 5G study: about 6,200\,km driving, 47k+ handovers
+\item Throughput drops around handovers, depending on type
+\item \textbf{Prognos}: predict the handover, then multiply the throughput guess by a \emph{fixed} \texttt{ho\_score}
+\end{itemize}
+\vspace{10pt}
+\begin{tikzpicture}\node[draw=navy!40,fill=soft,rounded corners=5pt,inner sep=6pt,text width=0.92\linewidth,align=center]{\textbf{Our question:} can a calibrated forecast replace the fixed cut?};\end{tikzpicture}
+\end{column}
+\begin{column}{0.42\textwidth}
+\textbf{\color{navy}Reported by the paper}\\[4pt]
+\small
+\begin{tabular}{lcc}\toprule
+Player & stall \% & with Prognos\\\midrule
+RB & 0.583 & 0.299\\
+fastMPC & 0.625 & 0.327\\
+robustMPC & 0.723 & 0.473\\\bottomrule
+\end{tabular}
+\smallnote{35--49\% fewer stalls. Raw video logs are not public, so we could not rerun Prognos.}
+\vspace{4pt}
+\textbf{\color{navy}Weak spots}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item[\no] one constant for every case
+\item[\no] needs modem-level logs
+\item[\no] tested on own traces only
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+%----------------------------------------------------------------- 4
+\begin{frame}{Problem statement and objectives}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{\color{navy}Problem}\\[2pt]
+\small The player must choose the next chunk's bitrate \emph{before} it knows the throughput. We want this without a hand-set constant, and in a way that can be re-tuned cheaply for a new network.\\[10pt]
+\textbf{\color{navy}Question}\\[2pt]
+\small Can a forecast with \emph{honest uncertainty} and a caution level picked from data do better than a fixed handover multiplier?
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{\color{navy}Objectives}
+\begin{enumerate}\setlength{\itemsep}{4pt}
+\item[O1] Compare forecasters fairly (25+ models, run-level splits, 3 seeds)
+\item[O2] Make forecast ranges reliable near handovers
+\item[O3] Turn ranges into a bitrate choice with no hand-tuned constant
+\item[O4] Compare with Prognos on the paper's own protocol
+\item[O5] Check transfer, stress, and what a \hl{real deployment} can see
+\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+%----------------------------------------------------------------- 5
+\begin{frame}{Our journey: six steps, each driven by the one before}
+\centering\vspace{4pt}
+\begin{tikzpicture}[x=1cm,y=1cm,scale=0.92,transform shape]
+ \tikzset{s/.style={draw=navy!60,fill=white,rounded corners=5pt,text width=4.0cm,minimum height=2.15cm,align=flush left,font=\scriptsize,inner sep=5pt}}
+ \node[s] (a) at (0,0) {{\bfseries\color{navy}1\; Phase 1: TempWave-5G}\\[2pt]\ok\ fewer stalls on Lumos5G\\\no\ no gain on BNL\\[2pt]{\color{mute}$\rightarrow$ need a broad, fair comparison}};
+ \node[s] (b) at (4.7,0) {{\bfseries\color{navy}2\; Benchmark 25+ models}\\[2pt]\ok\ quantile training wins\\\no\ accuracy saturates quickly\\[2pt]{\color{mute}$\rightarrow$ try foundation models}};
+ \node[s] (c) at (9.4,0) {{\bfseries\color{navy}3\; Foundation models}\\[2pt]\no\ zero-shot $\approx$ repeat last value\\\no\ slow: 5--50\,ms\\[2pt]{\color{mute}$\rightarrow$ build our own small model}};
+ \node[s] (d) at (0,-2.6) {{\bfseries\color{navy}4\; SwiftWave-5G}\\[2pt]\ok\ 10k parameters, 0.065\,ms\\\no\ not the most accurate\\[2pt]{\color{mute}$\rightarrow$ fix the risk, not the model}};
+ \node[s,draw=accent,thick,fill=softred] (e) at (4.7,-2.6) {{\bfseries\color{navy}5\; HO-CQR + $\tau$-MPC}\\[2pt]\ok\ calibration error 2\%$\rightarrow$0.1\%\\\ok\ better QoE for 13 of 13 models\\[2pt]{\color{mute}$\rightarrow$ test on the paper's protocol}};
+ \node[s] (f) at (9.4,-2.6) {{\bfseries\color{navy}6\; Protocol, stress, transfer, deployment}\\[2pt]\ok\ ahead of Prognos-style\\\ok\ works without HO flags\\[2pt]{\color{mute}$\rightarrow$ conclusions}};
+ \draw[a] (a)--(b); \draw[a] (b)--(c); \draw[a] (d)--(e); \draw[a] (e)--(f);
+ \draw[a] (c.south) -- ++(0,-0.25) -| (d.north);
+\end{tikzpicture}
+\end{frame}
+
+%----------------------------------------------------------------- 6
+\begin{frame}{Datasets and experimental setup}
+\footnotesize
+\begin{tabular}{@{}p{3.1cm}p{4.6cm}rrr@{}}\toprule
+\textbf{Dataset} & \textbf{Content} & \textbf{Windows} & \textbf{HOs} & \textbf{Runs}\\\midrule
+Lumos5G (IMC'20) & US mmWave, 118 runs & 9,095 & 188 & 16\\
+BNL (SIGCOMM'22) & logged handovers & 1,632 & 41 & 1\\
+Irish 5G (MMSys'20) & Cork; transfer only & 4,240 & 119 & --\\\bottomrule
+\end{tabular}
+\vspace{10pt}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{\color{navy}Forecasting}
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item 1\,Hz throughput, signal, speed, HO features
+\item Predict 1, 3 and 5\,s ahead
+\item Split by run before cutting windows; 3 seeds
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{\color{navy}Streaming (paper's setup)}
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item 6 bitrates, 20--650\,Mbps; 2\,s chunks; 20\,s buffer
+\item 4 players: RB, BBA, fastMPC, robustMPC
+\item QoE = bitrate $-$ stall penalty $-$ switches
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+%----------------------------------------------------------------- 7
+\begin{frame}{System overview: from signal to a bitrate decision}
+\centering\vspace{8pt}
+\begin{tikzpicture}[scale=0.92,transform shape]
+ \node[b,text width=2.1cm] (t) at (0,0) {Telemetry (1\,Hz)\\speed, radio,\\HO flags};
+ \node[o,text width=2.6cm] (f) at (3.2,0) {\textbf{Forecaster}\\SwiftWave-v2 $\oplus$\\LightGBM-Q};
+ \node[b,text width=2.0cm] (q) at (6.2,0) {Speed range\\at 1, 3, 5\,s};
+ \node[o,text width=2.4cm] (c) at (9.0,0) {\textbf{HO-CQR}\\handover-aware\\calibration};
+ \node[o,text width=2.2cm] (m) at (11.9,0) {\textbf{$\tau$-MPC}\\cautious plan;\\$\tau$ from data};
+ \draw[a] (t)--(f); \draw[a] (f)--(q); \draw[a] (q)--(c); \draw[a] (c)--(m);
+ \node[b,text width=2.6cm] (r) at (11.9,-1.9) {Next-chunk bitrate};
+ \draw[a] (m)--(r);
+ \node[d,text width=5.2cm] (p) at (3.2,-1.9) {Prognos: HO predictor $\times$ fixed multiplier};
+ \node[font=\scriptsize,text=mute,anchor=west] at (p.east) {$\leftarrow$ what we replace};
+\end{tikzpicture}
+\vspace{10pt}
+
+\bigbox{\textbf{Three ideas:} a small adaptive forecaster, handover-aware calibration,\\and a caution level set from data.}
+\end{frame}
+
+%----------------------------------------------------------------- 8
+\begin{frame}{Benchmark: 25+ forecasters on two datasets}
+\centering\includegraphics[width=0.86\textwidth]{figs_slides/f_leaderboard.pdf}
+\begin{itemize}
+\item Quantile-trained models lead. LightGBM-Quantile is the most accurate on Lumos5G; our hybrid ties it there and is best on BNL.
+\end{itemize}
+\end{frame}
+
+%----------------------------------------------------------------- 9
+\begin{frame}{Big zero-shot foundation models do not help here}
+\centering\includegraphics[width=0.82\textwidth]{figs_slides/f_edge.pdf}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Chronos-2 (120M parameters) $\approx$ repeating the last value; small trained models are 11--23\,Mbps better at 3\,s ($p\le0.001$)
+\item Small models: 0.01--0.09\,ms per forecast on one CPU thread. Foundation models: 5--50\,ms
+\end{itemize}
+\end{frame}
+
+%----------------------------------------------------------------- 10
+\begin{frame}{SwiftWave-5G and what each part does}
+\begin{columns}[T]
+\begin{column}{0.44\textwidth}
+\begin{itemize}\setlength{\itemsep}{4pt}
+\item Input: last 30\,s of throughput, signal, speed, HO features
+\item Predicts the \textbf{change} from the current value, not the value
+\item Small causal convolutions, no recurrence
+\item A gate mixes 4 heads; 5 quantile outputs
+\item 10,268 parameters, 48\,KB, 0.065\,ms
+\item The gate gets no handover labels, but heads 1 and 3 switch off at a handover
+\end{itemize}
+\end{column}
+\begin{column}{0.54\textwidth}
+\centering\includegraphics[width=0.82\textwidth]{figs_slides/f_gate.pdf}\\[4pt]
+\scriptsize
+\begin{tabular}{lccc}\toprule
+MAE (Mbps) & Lumos $t{+}1$ & Lumos $t{+}3$ & BNL $t{+}1$\\\midrule
+full model & 107.7 & 173.8 & 166.4\\
+no ``change'' & \hl{111.7} & 173.5 & \hl{183.0}\\
+no gate & 107.6 & \hl{175.9} & 166.9\\
+no stats branch & 106.5 & 172.7 & 168.1\\\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\end{frame}
+
+%----------------------------------------------------------------- 11
+\begin{frame}{HO-CQR: making the ranges honest}
+\centering\includegraphics[width=0.68\textwidth]{figs_slides/f_calibration.pdf}
+{\setbeamerfont{itemize/enumerate body}{size=\footnotesize}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Compare past forecasts with what really arrived, separately for \emph{just after a handover} and \emph{steady}
+\item Shift new forecasts by the typical miss; no retraining
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Calibration error 2\% $\rightarrow$ \hl{0.1\%}, for every model
+\item Weak spot: after a handover coverage is still 70--78\%, not 80\%
+\end{itemize}
+\end{column}
+\end{columns}}
+\end{frame}
+
+%----------------------------------------------------------------- 12
+\begin{frame}{$\tau$-MPC: choosing the caution from data}
+\centering\includegraphics[width=0.92\textwidth]{figs_slides/f_tau.pdf}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Low $\tau$ = plan for a bad case: fewer stalls, lower bitrate
+\item $\tau$ picked on validation runs: 0.2--0.3 on Lumos5G, 0.35--0.45 on BNL
+\item QoE went up for all 13 quantile models on Lumos5G; stall time 5.5\% $\rightarrow$ 1--2.5\%
+\end{itemize}
+\end{frame}
+
+%----------------------------------------------------------------- 13
+\begin{frame}{Streaming results (Lumos5G, 16 test runs)}
+\centering\includegraphics[width=0.92\textwidth]{figs_slides/f_streaming.pdf}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Ours vs perfect-future player: $-4.8$ QoE, not significant ($p=0.59$)
+\item Ours vs MPC on the most accurate model (LightGBM-Q): $+27.5$ ($p=0.001$)
+\end{itemize}
+\smallnote{BNL has one test run, so its streaming numbers are only indicative.}
+\end{frame}
+
+%----------------------------------------------------------------- 14
+\begin{frame}{Against a Prognos-style correction (paper's protocol)}
+\centering\includegraphics[width=0.7\textwidth]{figs_slides/f_protocol.pdf}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Prognos-style with the \emph{true} handover times: 0--6\% fewer stalls. Ours, no oracle: 18--42\% (Lumos5G)
+\item QoE higher in all 6 cases, $p<0.001$ in 5. On BNL the stall difference is not significant
+\end{itemize}
+\smallnote{Prognos re-implemented; the paper's 35--49\% used other traces and the real predictor, so not directly comparable.}
+\end{frame}
+
+%----------------------------------------------------------------- 15
+\begin{frame}{Stress test: more handovers}
+\centering\includegraphics[width=0.88\textwidth]{figs_slides/f_stress.pdf}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Extra handovers inserted, durations from the paper's 43,693 measurements
+\item Ours stays on top at every density, but every system loses 6--8\%: ahead, not more robust
+\item With fastMPC our stall time is higher than the player alone (3.2--3.7\% vs 2.0--2.3\%)
+\end{itemize}
+\end{frame}
+
+%----------------------------------------------------------------- 16
+\begin{frame}{Transfer across datasets and countries}
+\centering\includegraphics[width=0.9\textwidth]{figs_slides/f_cross.pdf}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \textbf{Calibration transfers}: after refitting HO-CQR on the target's validation data, error $\le$1.1\%
+\item \textbf{Accuracy does not}: US-trained model on Irish data 66--68\% error vs 44\% trained locally
+\item Lesson: train on your own network, recalibrate when anything changes
+\end{itemize}
+\end{frame}
+
+%----------------------------------------------------------------- 17
+\begin{frame}{Deployment: three places this could run}
+\centering\vspace{2pt}
+\begin{tikzpicture}
+ \tikzset{card/.style={draw=navy!60,fill=white,rounded corners=5pt,font=\scriptsize,inner sep=6pt,anchor=north,execute at begin node={\begin{minipage}[t][3.55cm][t]{4.05cm}\raggedright},execute at end node={\end{minipage}}}}
+ \node[card,draw=accent,thick,fill=softred] (a) at (0,0) {{\bfseries\color{navy}\small A. Inside the player}\\[3pt]
+   dash.js scales its estimate by a fixed \textbf{0.9} safety factor\\[2pt]
+   Media3 (Android) has a pluggable bandwidth estimator\\[2pt]
+   Our model fits: 48\,KB, 0.065\,ms\\[5pt]
+   {\color{accent}\textbf{$\rightarrow$ replace the fixed 0.9 with a calibrated $\tau$-quantile}}};
+ \node[card] (b) at (4.6,0) {{\bfseries\color{navy}\small B. With the CDN}\\[3pt]
+   CMCD (CTA-5004): player sends its measured throughput with every request\\[2pt]
+   Supported by dash.js and Media3\\[5pt]
+   {\color{navy}\textbf{$\rightarrow$ server refits the calibration table and $\tau$ per network}}};
+ \node[card] (c) at (9.2,0) {{\bfseries\color{navy}\small C. With the network}\\[3pt]
+   3GPP 5G Media Streaming (TS 26.501): client can ask the network for a throughput estimate\\[2pt]
+   Availability depends on the operator\\[5pt]
+   {\color{mute}\textbf{$\rightarrow$ optional extra input; HO-CQR calibrates it too}}};
+\end{tikzpicture}
+\vspace{6pt}
+
+\bigbox{\small Our first target is \textbf{A}: everything stays on the phone, and B is used only to re-tune.}
+\end{frame}
+
+%----------------------------------------------------------------- 17b
+\begin{frame}{Real-world precedent: Fugu in Puffer (NSDI 2020)}
+\begin{columns}[c]
+\begin{column}{0.42\textwidth}
+\centering
+\begin{tikzpicture}
+ \tikzset{stat/.style={draw=navy!40,fill=soft,rounded corners=5pt,text width=4.4cm,align=center,inner sep=6pt}}
+ \node[stat] (s1) at (0,0) {{\Large\bfseries\color{navy}63,508}\\{\scriptsize users in a blinded randomized trial}};
+ \node[stat] (s2) at (0,-1.75) {{\Large\bfseries\color{navy}38.6 years}\\{\scriptsize of video streamed}};
+ \node[stat,draw=accent,fill=softred] (s3) at (0,-3.6) {{\normalsize\bfseries\color{navy}MPC + predictor that}\\{\normalsize\bfseries\color{navy}outputs a distribution}\\{\scriptsize same idea as ours}};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.55\textwidth}
+\textbf{\color{navy}What they learned $\rightarrow$ what it means for us}
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item The predictor had to be \textbf{trained on the deployment's own data}\\
+  {\footnotesize\color{mute}$\rightarrow$ matches our transfer result: train locally, recalibrate}
+\item A \textbf{simple buffer-based player} was hard to beat\\
+  {\footnotesize\color{mute}$\rightarrow$ keep it as our fallback when the buffer is low}
+\item Differences were small next to the noise; needed \textbf{long trials}\\
+  {\footnotesize\color{mute}$\rightarrow$ our rollout uses a randomized trial, not a quick test}
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+%----------------------------------------------------------------- 18
+\begin{frame}{A possible setup, and what a normal app can see}
+\centering
+\begin{tikzpicture}[scale=0.85,transform shape]
+ \node[b,text width=3.0cm] (tel) at (0,0.6) {Phone APIs: signal, serving cell};
+ \node[b,text width=3.0cm] (dl) at (0,-0.6) {Player: chunk throughput};
+ \node[o,text width=3.6cm] (fc) at (4.6,0) {Forecaster + HO-CQR\\+ $\tau$-MPC on phone};
+ \node[b,text width=2.6cm] (abr) at (8.6,0) {Bitrate choice\\(default as fallback)};
+ \node[d,text width=4.2cm] (cdn) at (4.6,-2.0) {Server (CMCD logs): refit table, choose $\tau$};
+ \node[d,text width=2.6cm] (na) at (8.6,-2.0) {Optional: 5GMS network assistance};
+ \draw[a] (tel.east) -- ([yshift=0.2cm]fc.west); \draw[a] (dl.east) -- ([yshift=-0.2cm]fc.west); \draw[a] (fc)--(abr);
+ \draw[a,dashed] (cdn.north) -- (fc.south);
+ \draw[a,dashed] (na.north) |- ([xshift=1.2cm,yshift=-0.6cm]fc.south) -- ([xshift=1.2cm]fc.south);
+\end{tikzpicture}
+\vspace{6pt}
+
+\scriptsize
+\begin{tabular}{p{4.0cm}p{6.4cm}p{2.0cm}}\toprule
+Input & Android access & Usable?\\\midrule
+Chunk throughput, 5G signal (SS-RSRP/SINR) & player itself; \texttt{CellSignalStrengthNr} & yes\\
+Serving cell ID (a cell-change flag, like Lumos5G) & cell info; needs phone-state + fine location permission & with permission\\
+Handover events, carrier aggregation & physical channel config; restricted permission or carrier privileges & no\\\bottomrule
+\end{tabular}
+
+\end{frame}
+
+%----------------------------------------------------------------- 19
+\begin{frame}{Experiment: what if handover flags are late or missing?}
+\centering\includegraphics[width=0.9\textwidth]{figs_slides/f_d1.pdf}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item Lumos5G: no flags costs about \hl{5 QoE} (338 $\rightarrow$ 333), stalls 1.4\%; still above buffer-based (327) and uncalibrated MPC (314--319)
+\item 2 or 5\,s late: no measurable loss. Most of the gain comes from calibration and $\tau$
+\end{itemize}
+\smallnote{BNL has one test run; its differences are noise. Lumos5G flags are themselves a tower-ID proxy.}
+\end{frame}
+
+%----------------------------------------------------------------- 20
+\begin{frame}{How we would roll it out}
+\centering\vspace{4pt}
+\begin{tikzpicture}
+ \tikzset{s/.style={b,text width=3.0cm,minimum height=2.6cm,align=left,font=\scriptsize,anchor=north}}
+ \node[s] (a) at (0,0) {\textbf{1. Shadow mode}\\Run next to the current ABR, decide nothing. Check that the 80\% range covers about 77--83\%.};
+ \node[s] (b) at (3.6,0) {\textbf{2. Recalibrate}\\Fit HO-CQR and $\tau$ per operator or region from logged sessions.};
+ \node[s] (c) at (7.2,0) {\textbf{3. Randomized trial}\\Small share of sessions vs a control group. Switch back if stalls rise.};
+ \node[s] (d) at (10.8,0) {\textbf{4. Ramp up}\\Track coverage, $\tau$, stalls. New ladder or operator: back to step 1.};
+ \draw[a] (a.east|-0,-1.3) -- (b.west|-0,-1.3); \draw[a] (b.east|-0,-1.3) -- (c.west|-0,-1.3); \draw[a] (c.east|-0,-1.3) -- (d.west|-0,-1.3);
+\end{tikzpicture}
+\vspace{8pt}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item The player measures every chunk, so it can check its own forecasts for free
+\item Catch: when the buffer is full, downloads pause and measured throughput is too low; mark those samples
+\item Following Puffer and Facebook, real gains need long randomized trials
+\end{itemize}
+\end{frame}
+
+%----------------------------------------------------------------- 21
+\begin{frame}{What worked, what failed, what we did}
+\scriptsize
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}m{4.0cm}m{6.4cm}m{2.5cm}@{}}
+\toprule
+\textbf{Attempt} & \textbf{Outcome} & \textbf{Decision}\\
+\midrule
+TempWave-5G $\lambda{=}3$ (Phase 1) & \ok\ stalls halved on Lumos5G \quad \no\ no gain on BNL & baseline\\
+Zero-shot foundation models & \no\ $\approx$ repeat last value; 5--50\,ms & fallback only\\
+Foundation model + radio inputs & \no\ slightly worse & dropped\\
+Weighted ensembles & \no\ marginal gain & simple average\\
+Hybrid of two models' ranges & \ok\ best on BNL, tied best on Lumos5G & final forecaster\\
+SwiftWave statistics branch & \no\ no gain & removed\\
+Prognos-style multiplier & \no\ 0--6\% fewer stalls, even with true HO times & replaced\\
+HO-CQR + $\tau$-MPC & \ok\ error 0.1\%; better QoE for 13/13 models & core idea\\
+Without handover flags & \ok\ costs only $\sim$5 QoE on Lumos5G & deployable path\\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+%----------------------------------------------------------------- 22
+\begin{frame}{Conclusions, limitations and next steps}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\textbf{\color{navy}What we contribute}
+\begin{enumerate}\setlength{\itemsep}{1pt}\footnotesize
+\item[1] 25+ model benchmark: small trained beats big zero-shot
+\item[2] \textbf{SwiftWave-5G}: 10k parameters, 0.065\,ms
+\item[3] \textbf{HO-CQR}: honest ranges, also on new datasets
+\item[4] \textbf{$\tau$-MPC}: caution from data; level with a perfect-future player, ahead of Prognos-style
+\item[5] Deployment path that works without HO flags
+\end{enumerate}
+\end{column}
+\begin{column}{0.46\textwidth}
+\textbf{\color{accent}Limitations}
+\begin{itemize}\setlength{\itemsep}{1pt}\footnotesize
+\item Not more accurate than LightGBM-Q
+\item Replay only; not on a phone or real users
+\item Prognos re-implemented, not rerun
+\item BNL small (1 test run, 41 HOs)
+\item After a handover ranges cover 70--78\%, not 80\%
+\item 16K ladder; a mobile ladder needs a new $\tau$
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{4pt}
+{\footnotesize\textbf{\color{navy}Next:} shadow-mode prototype in dash.js or Media3; handover flag from public phone APIs; normal mobile bitrate ladder.}
+\vspace{4pt}
+
+\centering\bigbox{\small Calibrated, handover-aware ranges plus a data-chosen caution beat a fixed handover multiplier.}
+\end{frame}
+
+%----------------------------------------------------------------- 23
+\begin{frame}{References and acknowledgements}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\tiny\setlength{\parskip}{2pt}
+[1] Hassan et al. Vivisecting mobility management in 5G cellular networks. SIGCOMM 2022.\par
+[2] Narayanan et al. Lumos5G: mapping and predicting commercial mmWave 5G throughput. IMC 2020.\par
+[3] Raca et al. Beyond throughput, the next generation: a 5G dataset with channel and context metrics. MMSys 2020.\par
+[4] Romano, Patterson, Cand\`es. Conformalized quantile regression. NeurIPS 2019.\par
+[5] Gibbs, Cand\`es. Adaptive conformal inference under distribution shift. NeurIPS 2021.\par
+[6] Yin et al. A control-theoretic approach for dynamic adaptive video streaming over HTTP. SIGCOMM 2015.\par
+[7] Mao, Netravali, Alizadeh. Neural adaptive video streaming with Pensieve. SIGCOMM 2017.\par
+[8] Huang et al. A buffer-based approach to rate adaptation. SIGCOMM 2014.\par
+[9] Yan et al. Learning in situ: a randomized experiment in video streaming. NSDI 2020.\par
+[10] Mao et al. Real-world video adaptation with reinforcement learning. arXiv:2008.12858.
+\end{column}
+\begin{column}{0.49\textwidth}
+\tiny\setlength{\parskip}{2pt}
+[11] Ke et al. LightGBM. NeurIPS 2017.\par
+[12] Ansari et al. Chronos-2. arXiv:2510.15821, 2025.\par
+[13] Auer et al. TiRex. NeurIPS 2025.\par
+[14] Ekambaram et al. Tiny Time Mixers (TTMs). NeurIPS 2024.\par
+[15] Zeng et al. Are transformers effective for time series forecasting? AAAI 2023.\par
+[16] Nie et al. A time series is worth 64 words (PatchTST). ICLR 2023.\par
+[17] DASH-IF. dash.js documentation: ABR rules and settings.\par
+[18] Android Developers. Media3 BandwidthMeter; android.telephony (CellSignalStrengthNr, CellInfo, PhysicalChannelConfig).\par
+[19] CTA-5004 Common Media Client Data (CMCD).\par
+[20] 3GPP TS 26.501, 5G Media Streaming: network assistance.
+\end{column}
+\end{columns}
+\vspace{4pt}
+\scriptsize We thank the course instructor and teaching assistants for their feedback, and the authors of Lumos5G, the SIGCOMM'22 artifact and the Irish 5G dataset for sharing their data.
+\end{frame}
+
+\end{document}
