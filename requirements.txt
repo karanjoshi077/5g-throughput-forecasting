@@ -1,0 +1,28 @@
+# Python 3.11 or 3.12.  Versions below are the ones the reported results were produced with.
+# Install PyTorch FIRST (pick CPU or CUDA build), then the rest:
+#   GPU (CUDA 12.6):  pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu126
+#   CPU only:         pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+#   then:             pip install -r requirements.txt
+
+numpy==2.5.4
+pandas==3.1.0
+scipy==1.18.1
+scikit-learn==1.7.2
+lightgbm==4.7.0
+matplotlib==3.11.2
+pillow==13.0.0
+
+# step 04 (edge latency)
+onnx==1.23.2
+onnxruntime==1.31.1
+onnxscript==0.7.2
+
+# steps 02 and 08 (zero-shot foundation models; need internet to download weights from Hugging Face)
+chronos-forecasting==2.3.2
+tirex-ts==1.4.2
+granite-tsfm==0.3.11
+transformers==5.21.0
+huggingface-hub==2.3.0
+
+# optional: slide preview / rebuilding the PDFs also needs Tectonic (https://tectonic-typesetting.github.io)
+# pymupdf==2.0
