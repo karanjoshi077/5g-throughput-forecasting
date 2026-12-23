@@ -1,0 +1,458 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\usepackage[table]{xcolor}
+\usepackage{microtype,booktabs,tabularx,array,graphicx,amsmath,amssymb,float,caption,enumitem,multirow,url,fancyhdr,titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+
+% ---------- palette (same as the slides) ----------
+\definecolor{navy}{RGB}{18,53,91}
+\definecolor{accent}{RGB}{211,47,47}
+\definecolor{mute}{RGB}{110,118,126}
+\definecolor{soft}{RGB}{238,242,247}
+\definecolor{softred}{RGB}{252,236,236}
+
+% ---------- headings ----------
+\titleformat{\section}{\large\bfseries\color{navy}}{\color{accent}\thesection}{0.7em}{}[{\color{navy!25}\titlerule[0.5pt]}]
+\titleformat{\subsection}{\normalsize\bfseries\color{navy}}{\color{accent}\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{6pt}{-0.6em}{\normalsize\bfseries\color{navy}}}\makeatother
+
+% ---------- header / footer ----------
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{navy!30}\hrule width\headwidth height\headrulewidth}}
+\fancyhead[L]{\small\color{mute}Kumar \& Joshi \;\textperiodcentered\; COL7524 Final Report}
+\fancyhead[R]{\small\color{mute}Calibrated, Handover-Aware 5G Throughput Forecasting}
+\fancyfoot[C]{\small\color{mute}\thepage}
+
+% ---------- keep headings with the text that follows; no widow/orphan lines ----------
+\clubpenalty=300 \widowpenalty=300 \displaywidowpenalty=300
+\let\origsection\section \renewcommand{\section}{\Needspace{7\baselineskip}\origsection}
+\let\origsubsection\subsection \renewcommand{\subsection}{\Needspace{5\baselineskip}\origsubsection}
+\let\origparagraph\paragraph \renewcommand{\paragraph}{\Needspace{4\baselineskip}\origparagraph}
+
+% ---------- floats, lists, tables ----------
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\setlist[itemize]{label={\color{accent}\small$\blacktriangleright$}}
+\captionsetup{font=small,labelfont={bf,color=navy},skip=4pt}
+\setlength{\parskip}{3pt}\emergencystretch=3em
+\renewcommand{\arraystretch}{1.12}
+\setlength{\textfloatsep}{10pt}\setlength{\floatsep}{8pt}\setlength{\intextsep}{8pt}
+\newcommand{\hdr}{\rowcolor{soft}}
+\newcommand{\ours}{\rowcolor{softred}}
+\tikzset{
+  b/.style={draw=navy!70,fill=soft,rounded corners=4pt,align=center,font=\small,inner sep=4pt,minimum height=0.95cm},
+  o/.style={draw=accent,fill=softred,rounded corners=4pt,align=center,font=\small,inner sep=4pt,minimum height=0.95cm,thick},
+  a/.style={-{Stealth[length=2.2mm]},thick,navy!70},
+}
+\newcommand{\keybox}[1]{\par\noindent\begin{tikzpicture}\node[draw=navy!35,fill=soft,rounded corners=4pt,inner sep=8pt,text width=\dimexpr\linewidth-16pt\relax,align=left,font=\small]{#1};\end{tikzpicture}\par}
+
+\begin{document}
+\thispagestyle{plain}
+% ---------- title block ----------
+\begin{center}
+{\small\color{mute}\scshape COL7524 Advanced Computer Networks \;\textperiodcentered\; IIT Delhi \;\textperiodcentered\; Final Project Report}\\[10pt]
+{\LARGE\bfseries\color{navy} Calibrated, Handover-Aware 5G Throughput\\[4pt] Forecasting for Adaptive Video Streaming}\\[8pt]
+{\color{accent}\rule{2.2cm}{1.4pt}}\\[8pt]
+{\normalsize Extending \emph{Vivisecting Mobility Management in 5G Cellular Networks} (ACM SIGCOMM 2022)}\\[10pt]
+{\large Hemant Kumar \qquad Karan Joshi}\\[4pt]
+{\small\color{mute}November 2026}
+\end{center}
+\vspace{4pt}
+
+\noindent\begin{tikzpicture}
+\node[inner sep=0pt,text width=\dimexpr\linewidth-10pt\relax,align=justify,font=\small] (ab) {\textbf{\color{navy}Abstract.} When a phone changes cell (a handover), 5G throughput can drop within a second. A video player that has just picked a high bitrate then runs out of buffer and the video stalls. Our base paper, \emph{Vivisecting Mobility Management in 5G Cellular Networks} (SIGCOMM 2022), measures this and proposes Prognos: predict the handover and multiply the throughput estimate by a fixed number. We asked whether a forecast with honest uncertainty can replace that fixed number. We compared more than 25 forecasters on two real datasets and found that small trained models beat large zero-shot foundation models, and that accuracy saturates quickly. We then built three parts: SwiftWave-5G, a 10k-parameter forecaster; HO-CQR, a calibration step that treats ``just after a handover'' separately; and $\tau$-MPC, a player that plans on a calibrated quantile whose level $\tau$ is picked on validation data. On the paper's streaming protocol our system reduces stall time by 18--42\% on Lumos5G, while a Prognos-style correction that is given the true handover times reduces it by 0--6\%. Calibration transfers across three datasets from two countries; accuracy does not. Finally we study deployment: where this could run, what a normal phone app can see, and an experiment showing that most of the gain remains when handover information is late or missing. All results come from trace-driven replay. We have not tested on a phone or with real users.};
+\draw[accent,line width=1.5pt] ([xshift=-7pt]ab.north west) -- ([xshift=-7pt]ab.south west);
+\end{tikzpicture}
+
+\vspace{8pt}
+\keybox{\textbf{\color{navy}Main results at a glance}\\[3pt]
+\begin{tabular}{@{}p{0.46\linewidth}p{0.46\linewidth}@{}}
+{\color{accent}$\blacktriangleright$} Calibration error 2\% $\rightarrow$ \textbf{0.1\%} for every model family & {\color{accent}$\blacktriangleright$} QoE 343.1 vs 347.9 for a perfect-future player ($p=0.59$)\\
+{\color{accent}$\blacktriangleright$} \textbf{18--42\%} fewer stalls vs 0--6\% for Prognos-style with true handover times & {\color{accent}$\blacktriangleright$} Without handover flags: only $-5$ QoE (Lumos5G)\\
+\end{tabular}}
+
+
+%=====================================================================
+\section{Introduction}
+Video players use adaptive bitrate (ABR) logic. The video is cut into chunks of a few seconds, each available at several bitrates, and the player picks the bitrate of the next chunk from an estimate of the throughput it will get. If the estimate is too high, the buffer drains and playback stops. If the player is always careful, the quality stays low.
+
+5G, and mmWave in particular, makes this harder. Throughput can be very high but it changes quickly when the user moves, and handovers are a major cause of sudden drops~\cite{sig22,lumos}. So the question is not only how accurate the forecast is, but how the player should act when the forecast can be wrong.
+
+Our Phase~1 proposal was TempWave-5G: a small CNN--GRU forecaster trained with an asymmetric loss that punishes over-prediction three times more. When we tested it more widely it helped on one dataset and not on the other. We then widened the study, and the focus moved from ``a more accurate number'' to ``a range that is honest, and a player that uses it well''. This report describes the complete work.
+
+\paragraph{What we did.}
+\begin{enumerate}
+\item A benchmark of 25+ forecasters (statistical, tree-based, deep learning, four zero-shot foundation models, hybrids) on Lumos5G and on the base paper's BNL trace, with run-level splits and three seeds.
+\item SwiftWave-5G, a small forecaster that predicts the change from the current throughput and uses a learned gate between four heads.
+\item HO-CQR, a conformal calibration step with separate statistics for the period right after a handover.
+\item $\tau$-MPC, an MPC player that plans on the calibrated $\tau$-quantile, with $\tau$ chosen on validation data instead of set by hand.
+\item A comparison with a Prognos-style correction on the base paper's protocol, a handover stress test and a three-dataset transfer study.
+\item A deployment study with one new experiment on missing or late handover information.
+\end{enumerate}
+
+We do not claim that quantile regression, conformal prediction or MPC are new. What we add is putting them together for handover-heavy 5G traces and testing the result against the base paper's method.
+
+%=====================================================================
+\section{Background}
+\subsection{The base paper}
+Hassan et al.~\cite{sig22} collected a large 5G dataset in the US (about 6,200\,km of driving and more than 47,000 handovers across operators and radio types) and studied how handovers affect throughput and applications. Two points matter for us. First, handovers are frequent under mobility, and throughput drops around them; how much depends on the handover type (for example, adding or changing the secondary 5G cell on top of an LTE anchor). Second, for video they propose Prognos: it predicts upcoming handovers from radio measurements, and when a handover is expected it scales the ABR algorithm's throughput estimate by a fixed \texttt{ho\_score}. They report 35--49\% less stall time depending on the ABR algorithm (Table~\ref{tab:paper}).
+
+\begin{table}[!htb]\centering\small
+\caption{Prognos results as reported in the base paper~\cite{sig22}. We could not rerun these (see text).}\label{tab:paper}
+\begin{tabular}{lccc}\toprule
+\hdr ABR algorithm & stall \% without & stall \% with Prognos & reduction\\\midrule
+Rate-based (RB) & 0.583 & 0.299 & 48.7\%\\
+fastMPC & 0.625 & 0.327 & 47.7\%\\
+robustMPC & 0.723 & 0.473 & 34.6\%\\\bottomrule
+\end{tabular}\end{table}
+
+The public artifact includes a walking-loop iperf trace from BNL with logged LTE and NR handover events (we use it as a dataset) and the measured durations of 43,693 handovers (we use them in the stress test). The raw logs behind the paper's video experiments are stored as Git LFS pointers without the files, so we could not rerun Prognos. We re-implemented its correction and report the paper's own numbers separately.
+
+\subsection{Lumos5G}
+Lumos5G~\cite{lumos} recorded 1\,Hz mmWave throughput in Minneapolis together with signal strength, location and movement, and showed that context helps prediction. It has no handover log, so we treat a change of serving tower ID as a handover (1,298 such events in 118 runs).
+
+\subsection{What we wanted to improve}
+The fixed \texttt{ho\_score} is the same for every handover and every link, and it says nothing about how likely an over-estimate is. Prognos also depends on modem-level logs and was evaluated on the authors' traces only.
+
+%=====================================================================
+\section{Problem and objectives}
+The player must choose the next chunk's bitrate before it knows the throughput. Given the last few seconds of throughput, signal and movement data, we want a decision that keeps quality high and stalls low, without a hand-set constant, and that can be re-tuned cheaply for a new network.
+
+Our objectives were: (O1) compare forecasters fairly; (O2) make forecast ranges reliable, especially near handovers; (O3) turn the ranges into a bitrate decision with no hand-tuned constant; (O4) compare with Prognos on the base paper's protocol; (O5) check robustness and what a real deployment can observe.
+
+%=====================================================================
+\section{Method}
+Figure~\ref{fig:pipe} shows the pipeline. Telemetry goes into a forecaster that outputs quantiles of future throughput. HO-CQR corrects those quantiles. $\tau$-MPC uses the corrected $\tau$-quantile to pick the bitrate. Validation data is used only to fit the correction and to choose $\tau$.
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}[node distance=0.45cm]
+ \node[b,text width=2.1cm] (t) {Telemetry\\(1\,Hz)};
+ \node[o,text width=2.4cm,right=of t] (f) {Forecaster\\(quantiles)};
+ \node[o,text width=2.1cm,right=of f] (c) {HO-CQR\\calibration};
+ \node[o,text width=2.0cm,right=of c] (m) {$\tau$-MPC};
+ \node[b,text width=1.9cm,right=of m] (r) {Bitrate of\\next chunk};
+ \draw[a] (t)--(f); \draw[a] (f)--(c); \draw[a] (c)--(m); \draw[a] (m)--(r);
+ \node[b,dashed,fill=white,anchor=north] (v) at ($(c.south)!0.5!(m.south)+(0,-0.8)$) {Validation runs: fit the calibration table and choose $\tau$};
+ \draw[a,dashed] (v.north -| c) -- (c.south);
+ \draw[a,dashed] (v.north -| m) -- (m.south);
+\end{tikzpicture}
+\caption{Our pipeline. Bold boxes are the parts we built. Prognos instead multiplies a point estimate by a fixed \texttt{ho\_score} when a handover is predicted.}\label{fig:pipe}
+\end{figure}
+
+\subsection{SwiftWave-5G}
+SwiftWave-5G reads the last 30 seconds of features: throughput, signal (RSRP, SINR), speed, heading and three handover features (handover now, time since the last one, number in the last 10\,s). It has four parts.
+\begin{itemize}
+\item \textbf{Predict the change, not the value.} The target is $\log(1{+}y_{t+h}) - \log(1{+}y_t)$. A 20\,Mbps link and a 2\,Gbps link then look the same to the model. This turned out to be the most important design choice.
+\item \textbf{Small causal convolutions.} Four dilated depthwise-separable 1-D convolution blocks with 24 channels. No recurrence, so it is cheap on a CPU.
+\item \textbf{Regime gate.} A small softmax gate mixes four linear heads. It gets no handover labels during training.
+\item \textbf{Quantile outputs.} Five quantile levels (0.1, 0.25, 0.5, 0.75, 0.9) at 1, 3 and 5 seconds ahead, trained with the pinball loss and kept in order by construction.
+\end{itemize}
+The final version (v2) has 10,268 parameters (48\,KB in fp32). A first version also had a branch of hand-made window statistics; it did not help and we removed it. We also use a simple hybrid that averages the quantiles of SwiftWave-v2 and LightGBM-Quantile.
+
+\subsection{HO-CQR: calibration with a handover regime}
+A forecast for the $\tau$-quantile should be above the true value a fraction $\tau$ of the time. In practice the models are off by a few percent, and more so right after handovers. HO-CQR fixes this after training, using conformalized quantile regression~\cite{cqr} with a regime split.
+
+For each forecast $\hat q$ and outcome $y$ we compute the score $s = \log(1{+}y) - \log(1{+}\hat q)$. Each sample is put in one of six groups: (handover in the last 5\,s, or not) $\times$ (low, middle or high predicted throughput). On the validation data we take, per group and level $\tau$, the $\tau$-quantile $\hat s$ of the scores, and shift new forecasts by it:
+\[ \tilde q_\tau = \exp\!\big(\log(1{+}\hat q_\tau) + \hat s_{\text{group},\tau}\big) - 1 . \]
+Groups with fewer than 30 samples use the overall value. While running, adaptive conformal inference~\cite{aci} nudges the target level by $\gamma(\alpha-\text{miss})$ with $\gamma=0.01$, so the correction can follow slow changes. The feedback for a 3\,s forecast is used only after 3\,s, as it would be in a real player. Nothing is retrained; HO-CQR is a small lookup table.
+
+\subsection{$\tau$-MPC}
+The MPC player~\cite{mpc} tries all bitrate choices for the next three chunks and maximises the linear QoE used by Pensieve~\cite{pensieve},
+\[ \text{QoE} = \textstyle\sum_k r_k - \mu \sum_k \text{rebuffer}_k - \sum_k |r_k - r_{k-1}|, \qquad \mu = r_{\max}, \]
+where $r_k$ is the bitrate of chunk $k$ in Mbps. In $\tau$-MPC the throughput it plans on is the calibrated $\tau$-quantile. A low $\tau$ means planning for a bad case: fewer stalls, lower quality. We pick $\tau$ from $\{0.10, 0.15, \dots, 0.50\}$ by replaying the validation runs with three-fold cross-fitting (calibrate on two thirds, replay the remaining third). Test data is never used for this choice.
+
+%=====================================================================
+\section{Experimental setup}
+\begin{table}[!htb]\centering\small
+\caption{Datasets. Lumos5G is split by run (70/15/15\%, stratified by walking/driving) before windows are cut, so one run never appears in two splits. BNL is a single trace and is split by time (60/20/20\%). The Irish dataset is used only for the transfer study.}\label{tab:data}
+\begin{tabularx}{\textwidth}{lXrrr}\toprule
+\hdr Dataset & Content & Test windows & Test HOs & Test runs\\\midrule
+Lumos5G~\cite{lumos} & US mmWave, 118 walking/driving runs; HO = tower-ID change & 9,095 & 188 & 16\\
+BNL~\cite{sig22} & base paper's trace with logged LTE/NR handovers & 1,632 & 41 & 1\\
+Irish 5G~\cite{raca} & production 5G traces from Cork, 21 sessions & 4,240 & 119 & --\\\bottomrule
+\end{tabularx}\end{table}
+
+\paragraph{Forecasting.} From the recent history we forecast throughput 1, 3 and 5 seconds ahead. We report mean absolute error (MAE), the share of forecasts that are too high, and, for quantile forecasts, the calibration error (mean of $|P(y<\hat q_\tau)-\tau|$ over levels) and how often the true value falls inside the 10--90\% range (ideal: 80\%). Neural models are trained with three seeds. Significance is checked with paired bootstrap tests over sessions (streaming) or 60\,s blocks (accuracy).
+
+\paragraph{Models.} Repeat-last-value, harmonic mean (the usual ABR estimator), EWMA, AR(30); Ridge, ExtraTrees, LightGBM~\cite{lgbm} and LightGBM-Quantile; MLP, LSTM, GRU, TCN, DLinear~\cite{dlinear}, PatchTST~\cite{patchtst}, TempWave-5G (MSE, $\lambda{=}3$, quantile); Chronos-2~\cite{chronos2}, Chronos-2 with radio covariates, TiRex~\cite{tirex} and Granite TTM-r2~\cite{ttm}, all zero-shot; SwiftWave-5G and ablations; and three ensembles.
+
+\paragraph{Streaming.} We follow the base paper's setup: six bitrates (20, 50, 100, 200, 400 and 650\,Mbps, up to 16K video), 2\,s chunks, 20\,s maximum buffer, downloads replayed from the throughput traces, and four players: rate-based, buffer-based (BBA~\cite{bba}), fastMPC and robustMPC. For the main results we replay each test run once. For the comparison with Prognos we cut the test traces into 240\,s sessions (60 chunks), which gives 53 Lumos5G and 12 BNL sessions.
+
+\paragraph{Hardware.} A Windows laptop with an RTX 4050 GPU (6\,GB) and 16 CPU threads. Latency is measured on one CPU thread, batch size one, with ONNX Runtime.
+
+%=====================================================================
+\section{Results}
+\subsection{Forecast accuracy}\label{sec:acc}
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figs/f_leaderboard.pdf}
+\caption{Error 3 seconds ahead for a selection of models. Quantile-trained models are at the top on both datasets. The zero-shot foundation models are about as good as repeating the last value.}\label{fig:lb}
+\end{figure}
+
+\begin{table}[!htb]\centering\small
+\caption{Lumos5G accuracy for selected models (MAE in Mbps; $\pm$ is the standard deviation over 3 seeds).}\label{tab:acc}
+\begin{tabular}{lrrrr}\toprule
+\hdr Model & Params & $t{+}1$ & $t{+}3$ & $t{+}5$\\\midrule
+LightGBM-Quantile & 232k & 103.6 & 168.0 & 203.0\\
+\ours Hybrid (SwiftWave-v2 + LightGBM-Q) & -- & 104.0 & 168.7 & 202.6\\
+TempWave-5G-Q & 14.4k & $107.3\pm0.7$ & $168.7\pm1.4$ & $205.8\pm2.1$\\
+\ours SwiftWave-5G v2 & 10.3k & $106.8\pm0.3$ & $173.8\pm0.7$ & $209.3\pm1.0$\\
+GRU & 23.2k & $111.2\pm0.8$ & $178.6\pm0.2$ & $216.7\pm1.5$\\
+Repeat last value & -- & 110.2 & 186.2 & 230.8\\
+Chronos-2 (zero-shot) & 119.5M & 113.1 & 188.8 & 236.5\\
+TempWave-5G, $\lambda{=}3$ (Phase 1 idea) & 14.0k & $126.3\pm3.9$ & $199.8\pm4.9$ & $237.0\pm2.9$\\\bottomrule
+\end{tabular}\end{table}
+
+Three things stand out (Figure~\ref{fig:lb}, Table~\ref{tab:acc}).
+\begin{itemize}
+\item \textbf{Training for quantiles works best.} LightGBM-Quantile is the most accurate model on Lumos5G. Our hybrid ties with it there (the difference at $t{+}3$ is 0.7\,Mbps, slightly in favour of LightGBM-Quantile) and is best on BNL (163.1/236.4/292.4\,Mbps). SwiftWave alone is close but not the best, so our argument does not rest on accuracy.
+\item \textbf{Large zero-shot models do not help here.} The three-seed SwiftWave ensemble beats Chronos-2 by 16.5\,Mbps at $t{+}3$ on Lumos5G (95\% CI 13.0 to 20.2) and by 11.2\,Mbps on BNL. Chronos-2 with 120M parameters is no better than repeating the last value, and adding radio inputs to it made it slightly worse.
+\item \textbf{The asymmetric loss is a blunt tool.} With $\lambda{=}3$, TempWave-5G over-predicts less often (34\% instead of 52\%) but its MAE goes up by 14--21\,Mbps. In streaming it helped on Lumos5G (QoE $+26$ over the same model trained with plain MSE, $p<0.001$) but not on BNL (stall time 4.70\% to 5.03\%). Our Phase~1 abstract expected about 30\% fewer stalls. On Lumos5G stalls roughly halved; on BNL there was no gain.
+\end{itemize}
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figs/f_handover.pdf}
+\caption{Lumos5G: error of the 1-second forecast against the time between the forecast target and the nearest handover (177 windows at 0). The dotted horizontal line is LightGBM-Quantile's error away from handovers. All model types fail in the same seconds. The peak is one second \emph{before} the recorded tower change, which suggests that the drop starts before the new tower ID appears in the log.}\label{fig:ho}
+\end{figure}
+
+Figure~\ref{fig:ho} shows why handovers matter: around a handover the error more than doubles, and better models do not avoid this. This is the motivation for treating the handover period separately in calibration rather than hoping for a better forecaster.
+
+\subsection{SwiftWave ablations and cost}
+\begin{table}[!htb]\centering\small
+\caption{SwiftWave-5G with one part removed (MAE in Mbps, mean of 3 seeds, lower is better).}\label{tab:abl}
+\begin{tabular}{lccc}\toprule
+\hdr  & Lumos5G $t{+}1$ & Lumos5G $t{+}3$ & BNL $t{+}1$\\\midrule
+Full model (v1) & 107.7 & 173.8 & 166.4\\
+without ``predict the change'' & 111.7 & 173.5 & 183.0\\
+without the gate (one head) & 107.6 & 175.9 & 166.9\\
+without the statistics branch & 106.5 & 172.7 & 168.1\\\bottomrule
+\end{tabular}\end{table}
+
+Predicting the change matters most, especially on BNL (166.4 vs 183.0). The gate helps at 3\,s on Lumos5G (2.2\,Mbps, $p=0.002$) but goes the other way on BNL (3.3\,Mbps worse, $p=0.04$), so we cannot call it a general improvement. The statistics branch did not help and was removed. Figure~\ref{fig:gate} shows that the gate still reacts to handovers even though it was never told about them: heads 1 and 3 almost switch off at the handover and heads 2 and 4 take over.
+
+\begin{figure}[!htb]\centering
+\begin{minipage}[t]{0.47\textwidth}\centering
+\includegraphics[width=\textwidth]{figs/f_gate.pdf}
+\caption{Average gate weights of SwiftWave-v2 around handovers (Lumos5G test set).}\label{fig:gate}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\textwidth}\vspace{-3.9cm}
+\small On cost (Figure~\ref{fig:edge}): every small model runs in 0.01--0.09\,ms per forecast on one CPU thread with ONNX Runtime. SwiftWave-v2 takes 0.065\,ms. Granite TTM-r2 takes 4.9\,ms and Chronos-2 50\,ms. Int8 quantisation keeps SwiftWave's accuracy (107.2/174.4/210.6 vs 107.5/174.3/210.7\,Mbps) but is slower at this size, so we keep fp32. An early PyTorch measurement suggested SwiftWave was faster than TempWave; with ONNX Runtime that difference disappears, so we do not claim it.
+\end{minipage}
+\end{figure}
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=0.95\textwidth]{figs/f_edge.pdf}
+\caption{Accuracy against CPU time per forecast (Lumos5G). Foundation models are 100--1000 times slower and not more accurate.}\label{fig:edge}
+\end{figure}
+
+\subsection{Calibration}
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figs/f_calibration.pdf}
+\caption{How often the true throughput falls inside the 10--90\% range (ideal: 80\%). Grey: model as trained. Red dot: after HO-CQR. Red cross: after HO-CQR, only samples within 5\,s after a handover.}\label{fig:cal}
+\end{figure}
+
+HO-CQR brings the calibration error from about 2\% to 0.1\% on Lumos5G for every model family we tried, including trees and the zero-shot foundation models. On BNL, LightGBM-Quantile goes from 5.6\% error and 66.0\% coverage to 0.2\% and 80.5\%. The price is wider ranges (for SwiftWave from 494 to 567\,Mbps on Lumos5G). The red crosses in Figure~\ref{fig:cal} show the main weakness: \emph{right after a handover, coverage is still below 80\%}, about 77--78\% on Lumos5G and 70--75\% on BNL. Handover periods are rare and hard, so the correction for that group is less precise.
+
+\subsection{Streaming}
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figs/f_streaming.pdf}
+\caption{Lumos5G streaming replay over the 16 test runs. The perfect-future player is a reference that knows the true throughput; it is not a real system.}\label{fig:abr}
+\end{figure}
+
+On Lumos5G (Figure~\ref{fig:abr}) our best system (hybrid forecaster, HO-CQR, $\tau$-MPC) reaches a QoE of 343.1 with 1.25\% stall time. The perfect-future player scores 347.9 with 1.93\%, and the difference is not significant ($-4.8$, 95\% CI $-22.1$ to $+14.6$, $p=0.59$). Plain MPC on LightGBM-Quantile, the most accurate model, scores 315.7 with 5.62\% stall time; our system beats it by 27.5 ($p=0.001$). The same models without calibration stall a lot more, which again shows that accuracy alone is not enough.
+
+$\tau$-MPC improved QoE for all 13 quantile models on Lumos5G (by 8 to 31 points) and brought stall time down from about 5.5\% to 1--2.5\%. Figure~\ref{fig:tau} shows the trade-off that $\tau$ controls. The values picked on validation were 0.2--0.3 for all models on Lumos5G and 0.35--0.45 on BNL.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figs/f_tau.pdf}
+\caption{Effect of $\tau$ for SwiftWave-v2 (3-seed ensemble) on the Lumos5G test runs. This sweep is only for illustration; $\tau$ itself was chosen on validation runs (shaded: the range picked across models).}\label{fig:tau}
+\end{figure}
+
+On BNL there is only one test run, so no significance test is possible. There $\tau$-MPC helped only 6 of 13 models. The best BNL system was $\tau$-MPC with TempWave-5G-Q (QoE 382.6, stall time 2.61\% vs 3.40\% without). We treat BNL streaming numbers as indicative and rely on the 12-session comparison below.
+
+%=====================================================================
+\section{Comparison with the base paper}\label{sec:prognos}
+We replay the base paper's setup (16K video, 60 chunks of 2\,s, 240\,s sessions) with three players: rate-based, fastMPC and robustMPC. Each player is run (a) as is, (b) with a Prognos-style correction that is \emph{given the true handover times}, which is the best case for that approach, with the default and with a harsher multiplier ($\texttt{ho\_score}=0.5$), and (c) with our pipeline, which gets no oracle information.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figs/f_protocol.pdf}
+\caption{Reduction in stall time compared with the player alone, on the base paper's protocol. The Prognos-style correction with the default multiplier changes nothing measurable (0\%).}\label{fig:prot}
+\end{figure}
+
+\begin{table}[!htb]\centering\small
+\caption{Lumos5G, 53 sessions. Stall time, normalised bitrate and QoE.}\label{tab:prot}
+\begin{tabular}{llrrr}\toprule
+\hdr Player & Variant & stall \% & norm.\ bitrate & QoE\\\midrule
+\multirow{3}{*}{RB} & alone & 1.459 & 0.461 & 228.7\\
+ & Prognos-style (true HO times) & 1.459 & 0.461 & 228.6\\
+ & ours & 0.843 & 0.474 & 231.9\\\midrule
+\multirow{3}{*}{fastMPC} & alone & 2.107 & 0.604 & 319.8\\
+ & Prognos-style (true HO times) & 2.100 & 0.604 & 319.6\\
+ & ours & 1.729 & 0.651 & 354.2\\\midrule
+\multirow{3}{*}{robustMPC} & alone & 1.530 & 0.541 & 283.4\\
+ & Prognos-style (true HO times) & 1.530 & 0.541 & 283.5\\
+ & ours & 0.908 & 0.573 & 315.0\\\bottomrule
+\end{tabular}\end{table}
+
+On Lumos5G our pipeline reduces stall time by 18--42\% and also raises the bitrate by 3--8\%. The Prognos-style correction reduces stall time by at most 6\% even with true handover times. Our QoE is higher than the Prognos-style version in all six player and dataset combinations (by 3 to 93 points), significantly ($p<0.001$) in five; the exception is the rate-based player on Lumos5G, where QoE is a tie ($p=0.60$) but stalls are significantly lower ($p=0.004$). On BNL stall time is not significantly different for fastMPC and robustMPC (robustMPC is even 9\% worse); there the QoE gain comes from higher bitrate.
+
+\paragraph{Why our Prognos numbers differ from the paper's.} The paper reports 35--49\% fewer stalls for Prognos; our re-implementation gets 0--6\%. The traces are different, our version uses a multiplier with oracle handover times rather than the real predictor, and the stall levels in our replay are different. So the two sets of numbers should not be compared directly. What our result does show is that on these traces a calibrated range with a data-chosen $\tau$ does better than a fixed multiplier.
+
+%=====================================================================
+\section{Robustness}
+\paragraph{Denser handovers.} We inserted extra handovers into the Lumos5G traces, with durations sampled from the base paper's 43,693 measured handovers, at 1, 2 and 4 times the natural rate (Figure~\ref{fig:stress}). Our system has the highest QoE at every density. But it is not \emph{more robust}: all systems lose 6--8\% of QoE from 1$\times$ to 4$\times$. Also, with fastMPC our stall time is higher than the player alone at every density (3.2--3.7\% vs 2.0--2.3\%); the QoE gain there comes from higher bitrate. (This replay uses its own configuration, so its numbers differ from Table~\ref{tab:prot}.)
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figs/f_stress.pdf}
+\caption{QoE when extra handovers are inserted (Lumos5G).}\label{fig:stress}
+\end{figure}
+
+\paragraph{Other datasets and countries.} We trained SwiftWave-v2 on each of the three datasets and tested on all three, with only throughput and handover inputs so that the features match (Figure~\ref{fig:cross}).
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figs/f_cross.pdf}
+\caption{Train on one dataset (rows), test on another (columns). Left: error at $t{+}3$ as a percentage of the mean throughput. Middle and right: calibration error before and after HO-CQR, which is refitted on the target's validation split only.}\label{fig:cross}
+\end{figure}
+
+Calibration transfers: for SwiftWave-v2 and zero-shot Chronos-2 (12 train/test pairs) HO-CQR brings the calibration error to at most 1.1\%, and over all 21 pairs we ran (including the version without ``predict the change'') to at most 1.7\%, with coverage between 79.3\% and 80.6\%. Accuracy does not transfer: a model trained in the US has 66--68\% error on the Irish data, against 44\% when trained on Irish data. Predicting the change instead of the value helps here a lot (BNL to Ireland: 116\% error without it, 67\% with it). The practical lesson is to train on the network you will run on, and to recalibrate whenever something changes.
+
+%=====================================================================
+\section{Deployment}\label{sec:deploy}
+All results so far are replays on a laptop. In this section we look at how the system could be used in a real service, using public documentation and published deployment studies, and we test the assumption that matters most for that. The plan in this section is a proposal; we have not built it on a phone.
+
+\subsection{Where it fits}
+\paragraph{Inside the player.} Production players already let developers change the ABR logic. dash.js supports custom ABR rules, and its default throughput rule multiplies the measured throughput by a setting called \texttt{bandwidth\-Safety\-Factor}, which is 0.9 by default and has to be tuned by hand~\cite{dashjs}. Android's Media3 (ExoPlayer) exposes a \texttt{BandwidthMeter} interface and an experimental \texttt{Bandwidth\-Estimator}~\cite{media3}. This fixed 0.9 is the same kind of constant as Prognos' \texttt{ho\_score}. Our forecaster with HO-CQR and $\tau$ could replace it while the rest of the player stays the same. Our model is small enough for this (48\,KB, 0.065\,ms).
+
+\paragraph{There is a precedent.} Fugu~\cite{fugu} used the same overall structure: an MPC player whose predictor outputs a probability distribution of the next chunk's transfer time instead of a single number. It was tested in Puffer, a public streaming site, in a blinded randomized trial with 63,508 users and 38.6 years of video. Two of their findings match ours and shape our plan. First, the predictor had to be trained on data from the deployment itself (``in situ''); this agrees with our transfer result. Second, simple buffer-based players were hard to beat in the real world and the differences between methods were small compared to the noise, so long randomized trials were needed. Facebook similarly tested learned ABR policies with A/B tests on its production video platform~\cite{abrl}.
+
+\paragraph{With help from the CDN or the network.} With Common Media Client Data (CTA-5004), the player can attach its measured throughput (the \texttt{mtp} key) and session information to each chunk request, and dash.js and Media3 both support it~\cite{cmcd}. That lets a CDN log what our forecaster would need, so the calibration table and $\tau$ can be fitted on the server side and sent back to clients. On the network side, the 3GPP 5G Media Streaming architecture (TS 26.501) defines \emph{network assistance}, in which the client can ask the network for a throughput estimate or a bitrate recommendation~\cite{ts26501}. If an operator offers it, that estimate could be one more input to our forecaster and HO-CQR would calibrate it like any other. We did not find public numbers on how widely operators offer this, so we treat it as optional.
+
+\begin{figure}[!htb]\centering
+\begin{tikzpicture}
+ \node[b,text width=3.8cm] (tel) at (0,0.75) {Phone APIs: signal\\strength, serving cell};
+ \node[b,text width=3.8cm] (dl) at (0,-0.75) {Player: measured\\chunk throughput};
+ \node[o,text width=4.8cm] (fc) at (5.6,0) {Forecaster + HO-CQR + $\tau$-MPC\\(runs on the phone)};
+ \node[b,text width=3.2cm] (abr) at (10.9,0) {Bitrate choice\\(default rule as fallback)};
+ \node[b,dashed,text width=5.6cm] (cdn) at (5.6,-2.9) {Server: sessions logged via CMCD;\\refit table, choose $\tau$ per network};
+ \node[b,dashed,text width=3.2cm] (na) at (10.9,-2.9) {Optional: 5GMS\\network assistance};
+ \draw[a] (tel.east) -- ([yshift=0.2cm]fc.west);
+ \draw[a] (dl.east) -- ([yshift=-0.2cm]fc.west);
+ \draw[a] (fc) -- (abr);
+ \draw[a,dashed] (dl.south) |- (cdn.west);
+ \draw[a,dashed] (cdn.north) -- node[left,font=\footnotesize]{table, $\tau$} (fc.south);
+ \draw[a,dashed] (na.north) |- ([xshift=1.3cm,yshift=-1.0cm]fc.south) -- ([xshift=1.3cm]fc.south);
+\end{tikzpicture}
+\caption{A possible deployment. Inference stays on the phone. Calibration and $\tau$ are refitted from logged sessions and pushed to clients. Dashed parts are optional.}\label{fig:deploy}
+\end{figure}
+
+\subsection{What a normal Android app can see}
+Our features come from research logs. Table~\ref{tab:obs} lists what an ordinary app can read, according to the Android documentation~\cite{android}.
+
+\begin{table}[!htb]\centering\small
+\caption{Our inputs and whether a normal Android app can read them.}\label{tab:obs}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.0cm}X>{\raggedright\arraybackslash}p{2.4cm}}\toprule
+\hdr Input & How & Available\\\midrule
+Chunk throughput & measured by the player itself & yes\\
+5G signal (SS-RSRP, SS-RSRQ, SS-SINR) & \texttt{CellSignalStrengthNr} & yes\\
+Serving cell ID (for a cell-change flag) & cell info APIs; need \texttt{READ\_PHONE\_STATE} and fine location permission & yes, with permission\\
+Speed and heading & location services & yes, with permission\\
+Handover events, carrier aggregation & physical channel configuration listener (API 31); needs \texttt{READ\_PRECISE\_PHONE\_STATE} or carrier privileges & no\\
+``5G'' icon state (\texttt{TelephonyDisplayInfo}) & public, but documented as for display only, not the real network type & not reliable\\\bottomrule
+\end{tabularx}\end{table}
+
+So a normal app cannot get the handover events that BNL has, but with location permission it can see the serving cell change. That is exactly the kind of handover proxy that Lumos5G uses (tower-ID change). We have not checked how quickly phones report a cell change through these APIs; if the update is slow, the flag arrives late. This is why we tested late and missing flags.
+
+\subsection{Experiment: late or missing handover information}
+\paragraph{Setup.} We kept everything fixed (LightGBM-Quantile forecaster, HO-CQR, $\tau$-MPC with $\tau$ chosen on validation runs, same splits and simulator) and changed only the handover information: flags delayed by 2\,s, delayed by 5\,s (a handover younger than the delay is not visible yet), or removed completely. In the last case HO-CQR has no handover groups. For each case we also ran plain MPC on the uncalibrated median forecast.
+
+\begin{figure}[!htb]\centering
+\includegraphics[width=\textwidth]{figs/f_d1.pdf}
+\caption{QoE with late or missing handover information. Grey: uncalibrated median forecast. Red: HO-CQR and $\tau$-MPC. Labels give QoE and stall time of the red points. Note that the x-axes do not start at zero.}\label{fig:d1}
+\end{figure}
+
+\begin{table}[!htb]\centering\small
+\caption{Results of the experiment (MAE in Mbps, coverage of the 80\% range in \%, stall time in \%).}\label{tab:d1}
+\begin{tabular}{llcccccc}\toprule
+\hdr  & & & & \multicolumn{2}{c}{HO-CQR + $\tau$-MPC} & \multicolumn{2}{c}{no calibration}\\\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Dataset & Handover info & MAE $t{+}3$ & coverage & QoE & stall & QoE & stall\\\midrule
+\multirow{4}{*}{Lumos5G} & on time & 168.5 & 80.2 & 337.8 & 1.95 & 314.0 & 5.84\\
+ & 2\,s late & 168.6 & 80.2 & 336.6 & 1.12 & 314.5 & 5.77\\
+ & 5\,s late & 168.6 & 80.1 & 339.5 & 1.76 & 314.4 & 5.92\\
+ & none & 168.7 & 80.2 & 332.8 & 1.44 & 318.9 & 5.43\\\midrule
+\multirow{4}{*}{BNL} & on time & 237.1 & 80.8 & 369.6 & 4.11 & 369.9 & 4.27\\
+ & 2\,s late & 236.5 & 80.6 & 384.1 & 2.92 & 362.1 & 4.67\\
+ & 5\,s late & 237.3 & 80.3 & 381.7 & 3.20 & 378.3 & 3.33\\
+ & none & 240.3 & 80.0 & 364.7 & 4.20 & 367.5 & 4.00\\\bottomrule
+\end{tabular}\end{table}
+
+On Lumos5G, removing the handover flags entirely costs about 5 QoE points (337.8 to 332.8) and stall time stays low (1.44\%). The result is still above the buffer-based player (326.8) and well above uncalibrated MPC (314--319, with 5.4--5.9\% stall time). Flags that are 2 or 5\,s late cost nothing we can measure, and the forecast error hardly changes. So most of the gain comes from calibration and the choice of $\tau$, and the handover flags add a few points on top. On BNL, with one test run, the rows differ by up to 20 QoE points in no clear order, and the perfect-future player (357.2) even scores below some of them, so these differences are noise and we do not rank the cases. Two cautions: the Lumos5G flag is itself a tower-ID proxy, so it is a weaker signal than real handover logs, and the ``no flags'' case still uses signal strength, speed and heading, which an app can read. The experiment shows that the calibration layer works without handover flags; it does not show that a phone can predict handovers.
+
+\subsection{How we would roll it out}
+Following the practice in Puffer and at Facebook~\cite{fugu,abrl}, we would introduce it in four steps.
+\begin{enumerate}
+\item \textbf{Shadow mode.} Run the forecaster next to the existing ABR logic without letting it decide anything. Since the player measures every chunk's throughput, it can check its own forecasts without any labelling. A sign that it works is that the 80\% range covers about 77--83\% of outcomes, the range we saw in our experiments. One problem: when the buffer is full the player pauses downloads, and chunk throughput then underestimates the link. Those samples need to be marked and handled separately.
+\item \textbf{Recalibrate per network.} Fit the HO-CQR table and choose $\tau$ from the logged sessions of each operator or region. Our transfer results say this works without retraining the forecaster, but the forecaster itself should be trained on local data when enough is available.
+\item \textbf{Randomized trial.} Give the new logic to a small random share of sessions and compare stall time, bitrate, start-up delay and switches with a control group. Switch back to the default rule if stalls increase or if coverage drifts away from 80\%. Puffer's experience suggests this needs many sessions because the differences are small compared to the noise.
+\item \textbf{Ramp up and monitor.} Increase the share step by step while tracking coverage (overall and right after cell changes), the chosen $\tau$, and stall time. A new operator, bitrate ladder or chunk length means going back to step 1.
+\end{enumerate}
+
+\subsection{Risks we have not resolved}
+\begin{itemize}
+\item \textbf{Replay is not live.} In a replay the player's choices do not affect the network. A live test is required before any claim about real users.
+\item \textbf{Our bitrate ladder is unusual.} We used the base paper's ladder up to 650\,Mbps (16K). Normal mobile apps use much lower bitrates; $\tau$ would have to be chosen again for a real ladder, and the gains may be smaller.
+\item \textbf{Coverage after handovers} is still below 80\%. When the buffer is low the player should fall back to a buffer-based rule.
+\item \textbf{Battery.} Inference is cheap, but reading radio information every second is not free. We did not measure energy.
+\end{itemize}
+
+%=====================================================================
+\section{Limitations and future work}
+\begin{itemize}
+\item SwiftWave is not more accurate than LightGBM-Quantile. Our contribution is the calibration and the decision layer, which work with any quantile model.
+\item BNL has one test run and 41 test handovers, so its streaming results are noisy. The 12-session protocol results are more reliable.
+\item Lumos5G handovers are tower-ID changes, not logged handovers.
+\item Prognos was re-implemented, not rerun, and our numbers are not directly comparable with the paper's.
+\item Everything is trace-driven replay. Nothing was run on a phone or with real users.
+\item Foundation models were used zero-shot only. TimesFM 2.5 was too slow on our machine (over 26 minutes against about 1 minute for Chronos-2), and some other models (Moirai-2, Toto, TimeH2O, TabH2O) were not run.
+\item Coverage right after a handover is 70--78\% instead of 80\%.
+\end{itemize}
+Next steps would be: a shadow-mode prototype in dash.js or Media3; a handover flag built only from public APIs (cell-ID changes and signal trends); fine-tuning a small foundation model on handover-heavy data; and tests with a normal mobile bitrate ladder.
+
+%=====================================================================
+\section{Conclusion}
+Handovers make 5G throughput hard to predict, and in our experiments a better forecaster did not solve this: big zero-shot models were no better than repeating the last value, and small trained models quickly reached the accuracy of a tuned tree model. What changed the streaming outcome was whether the forecast's uncertainty was honest and how the player used it. HO-CQR brought calibration error from about 2\% to 0.1\% for every model, and $\tau$-MPC picked its level of caution from data instead of a fixed constant. Together they reached the level of a perfect-future player on Lumos5G and did better than a Prognos-style correction that was given the true handover times. Calibration carried over to other datasets and countries, while accuracy needed local training. The gain also mostly remained when handover flags were late or missing, which is the situation a normal phone app would be in. A staged rollout starting in shadow mode looks feasible, but we have not done it, and the main open question is how to get a timely handover signal from public phone APIs.
+
+\section*{Acknowledgements}
+We thank the course instructor and teaching assistants for their feedback on our earlier presentations, and the authors of Lumos5G, the SIGCOMM'22 artifact and the Irish 5G dataset for making their data public.
+
+\Needspace{8\baselineskip}
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\bibitem{sig22} A.~Hassan, A.~Narayanan, A.~Zhang, et al. Vivisecting mobility management in 5G cellular networks. In \emph{ACM SIGCOMM}, 2022.
+\bibitem{lumos} A.~Narayanan, E.~Ramadan, R.~Mehta, et al. Lumos5G: Mapping and predicting commercial mmWave 5G throughput. In \emph{ACM IMC}, 2020.
+\bibitem{raca} D.~Raca, D.~Leahy, C.\,J.~Sreenan, J.\,J.~Quinlan. Beyond throughput, the next generation: a 5G dataset with channel and context metrics. In \emph{ACM MMSys}, 2020.
+\bibitem{cqr} Y.~Romano, E.~Patterson, E.\,J.~Cand\`es. Conformalized quantile regression. In \emph{NeurIPS}, 2019.
+\bibitem{aci} I.~Gibbs, E.\,J.~Cand\`es. Adaptive conformal inference under distribution shift. In \emph{NeurIPS}, 2021.
+\bibitem{mpc} X.~Yin, A.~Jindal, V.~Sekar, B.~Sinopoli. A control-theoretic approach for dynamic adaptive video streaming over HTTP. In \emph{ACM SIGCOMM}, 2015.
+\bibitem{pensieve} H.~Mao, R.~Netravali, M.~Alizadeh. Neural adaptive video streaming with Pensieve. In \emph{ACM SIGCOMM}, 2017.
+\bibitem{bba} T.-Y.~Huang, R.~Johari, N.~McKeown, M.~Trunnell, M.~Watson. A buffer-based approach to rate adaptation: evidence from a large video streaming service. In \emph{ACM SIGCOMM}, 2014.
+\bibitem{fugu} F.\,Y.~Yan, H.~Ayers, C.~Zhu, et al. Learning in situ: a randomized experiment in video streaming. In \emph{USENIX NSDI}, 2020.
+\bibitem{abrl} H.~Mao, S.~Chen, D.~Dimmery, et al. Real-world video adaptation with reinforcement learning. arXiv:2008.12858, 2020.
+\bibitem{lgbm} G.~Ke, Q.~Meng, T.~Finley, et al. LightGBM: a highly efficient gradient boosting decision tree. In \emph{NeurIPS}, 2017.
+\bibitem{dlinear} A.~Zeng, M.~Chen, L.~Zhang, Q.~Xu. Are transformers effective for time series forecasting? In \emph{AAAI}, 2023.
+\bibitem{patchtst} Y.~Nie, N.\,H.~Nguyen, P.~Sinthong, J.~Kalagnanam. A time series is worth 64 words: long-term forecasting with transformers. In \emph{ICLR}, 2023.
+\bibitem{chronos2} A.\,F.~Ansari et al. Chronos-2: from univariate to universal forecasting. arXiv:2510.15821, 2025.
+\bibitem{tirex} A.~Auer, P.~Podest, D.~Klotz, et al. TiRex: zero-shot forecasting across long and short horizons with enhanced in-context learning. In \emph{NeurIPS}, 2025.
+\bibitem{ttm} V.~Ekambaram et al. Tiny Time Mixers (TTMs): fast pre-trained models for enhanced zero/few-shot forecasting of multivariate time series. In \emph{NeurIPS}, 2024.
+\bibitem{dashjs} DASH Industry Forum. dash.js documentation: ABR logic, throughput rule and settings (\texttt{bandwidthSafetyFactor}). \url{https://dashif.org/dash.js/}
+\bibitem{media3} Android Developers. Media3 ExoPlayer: \texttt{BandwidthMeter} and \texttt{BandwidthEstimator}. \url{https://developer.android.com/media/media3}
+\bibitem{cmcd} Consumer Technology Association. CTA-5004: Common Media Client Data. See also the dash.js and Media3 CMCD documentation.
+\bibitem{ts26501} 3GPP TS 26.501. 5G Media Streaming (5GMS): general description and architecture, clause on network assistance.
+\bibitem{android} Android Developers. \texttt{CellSignalStrengthNr}, \texttt{TelephonyCallback.CellInfoListener}, \texttt{TelephonyCallback.PhysicalChannelConfigListener}, \texttt{TelephonyDisplayInfo}. \url{https://developer.android.com/reference/android/telephony/package-summary}
+\end{thebibliography}
+
+\end{document}
