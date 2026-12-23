@@ -1,0 +1,82 @@
+ABR scheme,QoE/chunk,bitrate Mbps,rebuffer %,stalls/session,stalls near HO %
+MPC + Oracle point forecast,347.9,414,1.93,5.50,17
+τ-MPC + Quantile-avg hybrid (SwiftWave-v2 ⊕ LightGBM-Q) + HO-CQR (τ by val),343.1,401,1.25,2.94,6
+τ-MPC + SwiftWave ablation: no regime gate (K=1) + HO-CQR (τ by val),342.2 ± 0.8,421 ± 1,2.64 ± 0.15,5.98 ± 0.46,11 ± 4
+τ-MPC + SwiftWave ablation: no log-residual + HO-CQR (τ by val),340.8 ± 2.0,406 ± 1,1.64 ± 0.09,4.21 ± 0.34,7 ± 2
+τ-MPC + SwiftWave ablation: no multi-scale stats + HO-CQR (τ by val),339.3 ± 0.6,408 ± 2,1.87 ± 0.09,4.94 ± 0.14,7 ± 1
+τ-MPC + SwiftWave-5G v2 ×3-seed ensemble (ours) — median head + HO-CQR (τ by val),338.8,410,2.02,5.81,12
+τ-MPC + SwiftWave-5G (ours) — median head + HO-CQR (τ by val),338.4 ± 2.7,420 ± 1,2.80 ± 0.20,6.67 ± 0.39,12 ± 0
+τ-MPC + LightGBM-Quantile + HO-CQR (τ by val),338.1,394,0.97,2.19,6
+τ-MPC + PatchTST-Q (quantile) + HO-CQR (τ by val),337.1 ± 1.4,411 ± 2,2.19 ± 0.13,5.31 ± 0.42,8 ± 2
+τ-MPC + SwiftWave-5G v2 (ours) — median head + HO-CQR (τ by val),336.6 ± 1.4,407 ± 1,2.03 ± 0.04,5.19 ± 0.23,9 ± 1
+τ-MPC + TempWave-5G-Q (quantile) + HO-CQR (τ by val),336.4 ± 2.6,406 ± 1,1.80 ± 0.14,3.62 ± 0.22,9 ± 3
+MPC + SwiftWave-5G (ours) — safe head λ=3,336.2 ± 4.7,430 ± 2,3.58 ± 0.45,8.69 ± 0.64,10 ± 2
+MPC + SwiftWave-5G v2 ×3-seed ensemble (ours) — safe head λ=3,334.9,429,3.52,9.12,12
+"MPC + TempWave-5G λ=3 [Phase-1, L=10, no HO]",332.2 ± 6.0,429 ± 3,3.68 ± 0.70,8.62 ± 1.37,12 ± 2
+MPC + SwiftWave-5G v2 (ours) — safe head λ=3,332.0 ± 2.2,430 ± 1,3.85 ± 0.15,9.35 ± 0.45,13 ± 3
+MPC + TempWave-5G λ=3,331.1 ± 1.5,429 ± 0,3.77 ± 0.10,8.71 ± 0.41,12 ± 1
+BBA (buffer-based),326.8,386,0.76,1.25,0
+MPC + PatchTST-Q (quantile),323.3 ± 5.5,436 ± 7,4.75 ± 0.86,11.48 ± 1.98,13 ± 2
+τ-MPC + TiRex (NXAI) + HO-CQR (τ by val),322.8,381,0.97,1.69,0
+τ-MPC + Chronos-2 + radio covariates + HO-CQR (τ by val),320.2,405,2.49,5.31,8
+MPC + EWMA(0.5),320.2,434,4.95,9.81,15
+τ-MPC + Chronos-2 (Amazon) + HO-CQR (τ by val),318.2,380,1.23,2.44,8
+MPC + SwiftWave ablation: no log-residual,317.8 ± 6.3,442 ± 2,5.58 ± 0.40,13.79 ± 0.54,13 ± 1
+MPC + SwiftWave-5G v2 ×3-seed ensemble (ours) — median head,317.2,442,5.48,13.25,13
+MPC + SwiftWave-5G (ours) — median head,316.3 ± 5.5,441 ± 3,5.51 ± 0.47,12.92 ± 0.83,14 ± 1
+MPC + LSTM,315.7 ± 5.8,445 ± 2,6.22 ± 0.48,14.94 ± 1.59,15 ± 2
+MPC + LightGBM-Quantile,315.7,440,5.62,13.94,15
+Risk-MPC + LightGBM-Quantile (uncalibrated),315.1,371,0.86,2.00,0
+MPC + Quantile-avg hybrid (SwiftWave-v2 ⊕ LightGBM-Q),315.0,440,5.70,14.31,14
+MPC + TiRex (NXAI),314.3,434,5.04,10.12,17
+Risk-MPC + Quantile-avg hybrid (SwiftWave-v2 ⊕ LightGBM-Q) (uncalibrated),313.9,367,0.82,1.81,3
+MPC + SwiftWave ablation: no multi-scale stats,312.8 ± 1.3,442 ± 0,5.77 ± 0.02,13.54 ± 0.28,14 ± 2
+MPC + SwiftWave-5G v2 (ours) — median head,312.5 ± 2.1,441 ± 2,5.73 ± 0.34,12.52 ± 0.87,14 ± 1
+MPC + TempWave-5G-Q (quantile),311.1 ± 8.0,444 ± 4,6.20 ± 0.69,14.52 ± 2.48,15 ± 2
+MPC + SwiftWave ablation: no regime gate (K=1),311.0 ± 1.4,442 ± 2,5.78 ± 0.14,12.90 ± 0.73,15 ± 1
+MPC + MLP,310.0 ± 7.9,445 ± 2,6.68 ± 0.55,16.42 ± 1.16,12 ± 3
+MPC + TCN,309.1 ± 6.7,446 ± 3,6.53 ± 0.74,15.88 ± 3.20,15 ± 1
+MPC + GRU,308.8 ± 6.2,447 ± 2,6.77 ± 0.53,15.90 ± 1.24,16 ± 2
+MPC + LightGBM,308.1,448,6.68,15.94,18
+MPC + Chronos-2 (Amazon),307.9,434,5.51,10.50,15
+MPC + Granite TTM-r2 (IBM),306.8,440,6.08,12.19,15
+MPC + HarmonicMean,306.4,378,1.98,4.19,15
+MPC + Ridge,305.4,448,7.09,16.75,15
+MPC + Persistence,305.3,436,5.45,11.25,16
+MPC + TempWave-5G (MSE),305.1 ± 3.5,449 ± 4,6.95 ± 0.47,16.67 ± 1.09,14 ± 0
+MPC + Stacked hybrid (FM ⊕ DL ⊕ GBDT → GBDT),304.2,452,7.19,18.19,16
+Risk-MPC + Chronos-2 (Amazon) (uncalibrated),303.2,363,1.15,2.06,12
+MPC + Ensemble (NNLS: Chronos-2 (Amazon) + GRU + LightGBM),300.1,451,7.45,16.44,16
+MPC + Chronos-2 + radio covariates,300.1,432,5.74,9.50,16
+MPC + ExtraTrees,296.3,454,8.07,19.06,19
+MPC + DLinear,295.2 ± 6.2,446 ± 4,6.98 ± 0.57,20.31 ± 2.06,13 ± 1
+MPC + PatchTST,291.7 ± 1.9,436 ± 6,7.15 ± 0.50,15.73 ± 2.76,16 ± 1
+Risk-MPC + LightGBM-Quantile + HO-CQR,291.5,340,0.41,1.00,6
+Risk-MPC + Quantile-avg hybrid (SwiftWave-v2 ⊕ LightGBM-Q) + HO-CQR,290.1,340,0.38,0.75,0
+MPC + AR(30) linear,288.6,453,8.04,22.00,14
+Risk-MPC + SwiftWave-5G v2 ×3-seed ensemble (ours) — median head (uncalibrated),285.4,340,0.86,1.88,7
+Risk-MPC + TempWave-5G-Q (quantile) (uncalibrated),278.4 ± 3.1,342 ± 2,0.82 ± 0.08,1.38 ± 0.15,0
+Risk-MPC + SwiftWave-5G v2 ×3-seed ensemble (ours) — median head + HO-CQR,278.0,329,0.61,1.25,0
+Risk-MPC + SwiftWave ablation: no multi-scale stats (uncalibrated),275.2 ± 3.9,334 ± 2,0.91 ± 0.11,1.83 ± 0.43,7 ± 4
+Risk-MPC + SwiftWave ablation: no log-residual (uncalibrated),274.1 ± 5.8,330 ± 5,0.72 ± 0.07,1.67 ± 0.26,2 ± 2
+Risk-MPC + SwiftWave ablation: no log-residual + HO-CQR,271.2 ± 5.3,326 ± 6,0.55 ± 0.07,1.12 ± 0.18,2 ± 2
+Risk-MPC + SwiftWave-5G v2 (ours) — median head (uncalibrated),270.9 ± 3.2,331 ± 5,0.93 ± 0.10,1.79 ± 0.35,2 ± 3
+Risk-MPC + TiRex (NXAI) + HO-CQR,270.6,321,0.65,1.19,0
+Risk-MPC + TiRex (NXAI) (uncalibrated),270.2,329,0.80,1.12,11
+Risk-MPC + SwiftWave-5G v2 (ours) — median head + HO-CQR,269.4 ± 2.7,323 ± 3,0.56 ± 0.08,1.19 ± 0.20,1 ± 2
+Risk-MPC + SwiftWave-5G (ours) — median head (uncalibrated),269.3 ± 3.5,330 ± 5,0.88 ± 0.06,1.88 ± 0.14,3 ± 3
+MPC + TempWave-5G λ=3 + safe bound α=0.1,268.6 ± 2.0,311 ± 1,0.41 ± 0.09,0.77 ± 0.21,0
+Risk-MPC + SwiftWave-5G (ours) — median head + HO-CQR,266.9 ± 3.9,322 ± 6,0.60 ± 0.17,1.25 ± 0.05,5 ± 0
+Risk-MPC + Chronos-2 (Amazon) + HO-CQR,266.4,316,0.53,1.00,0
+Risk-MPC + TempWave-5G-Q (quantile) + HO-CQR,265.3 ± 5.0,324 ± 2,0.60 ± 0.15,0.96 ± 0.11,3 ± 4
+Risk-MPC + SwiftWave ablation: no multi-scale stats + HO-CQR,264.8 ± 3.4,319 ± 3,0.54 ± 0.09,1.10 ± 0.11,0
+Risk-MPC + PatchTST-Q (quantile) (uncalibrated),264.8 ± 17.5,329 ± 15,0.61 ± 0.09,1.12 ± 0.18,2 ± 2
+Risk-MPC + SwiftWave ablation: no regime gate (K=1) + HO-CQR,264.8 ± 9.5,318 ± 8,0.52 ± 0.11,1.00 ± 0.10,0
+MPC + GRU + safe bound α=0.1,261.2 ± 1.4,300 ± 1,0.31 ± 0.01,0.56 ± 0.05,0
+MPC + LightGBM + safe bound α=0.1,260.0,301,0.27,0.44,0
+Risk-MPC + SwiftWave ablation: no regime gate (K=1) (uncalibrated),257.9 ± 8.9,314 ± 9,0.76 ± 0.10,1.60 ± 0.29,0
+Risk-MPC + Chronos-2 + radio covariates (uncalibrated),254.5,324,0.71,1.38,0
+Risk-MPC + PatchTST-Q (quantile) + HO-CQR,247.7 ± 4.3,310 ± 2,0.42 ± 0.03,0.85 ± 0.03,0
+Risk-MPC + Chronos-2 + radio covariates + HO-CQR,246.7,307,0.67,1.06,0
+MPC + Chronos-2 (Amazon) + safe bound α=0.1,235.5,280,0.39,0.69,0
+RB (rate-based),215.5,273,0.53,0.81,23

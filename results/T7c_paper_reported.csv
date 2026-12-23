@@ -1,0 +1,4 @@
+ABR,paper_base_stall,paper_prognos_stall,paper_stall_reduction_pct,paper_base_norm_bitrate,paper_prognos_norm_bitrate
+RB,0.583,0.299,48.7,0.471,0.49
+fastMPC,0.625,0.327,47.7,0.831,0.844
+robustMPC,0.723,0.473,34.6,0.745,0.742

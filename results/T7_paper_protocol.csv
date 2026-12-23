@@ -1,0 +1,19 @@
+dataset,ABR,variant,sessions,stall_pct,base_stall_pct,stall_reduction_pct,norm_bitrate,base_norm_bitrate,qoe,base_qoe
+Lumos5G,RB,"+PR-GT (Prognos-style, oracle HO)",53,1.459,1.459,0.0,0.461,0.461,228.6,228.7
+Lumos5G,RB,"+PR-GT harsh (ho_score=0.5, oracle HO)",53,1.364,1.459,6.5,0.459,0.461,229.3,228.7
+Lumos5G,RB,"+Ours (τ-MPC, HO-CQR)",53,0.843,1.459,42.2,0.474,0.461,231.9,228.7
+Lumos5G,fastMPC,"+PR-GT (Prognos-style, oracle HO)",53,2.1,2.107,0.3,0.604,0.604,319.6,319.8
+Lumos5G,fastMPC,"+PR-GT harsh (ho_score=0.5, oracle HO)",53,2.013,2.107,4.5,0.602,0.604,319.7,319.8
+Lumos5G,fastMPC,"+Ours (τ-MPC, HO-CQR)",53,1.729,2.107,18.0,0.651,0.604,354.2,319.8
+Lumos5G,robustMPC,"+PR-GT (Prognos-style, oracle HO)",53,1.53,1.53,0.0,0.541,0.541,283.5,283.4
+Lumos5G,robustMPC,"+PR-GT harsh (ho_score=0.5, oracle HO)",53,1.474,1.53,3.7,0.538,0.541,283.9,283.4
+Lumos5G,robustMPC,"+Ours (τ-MPC, HO-CQR)",53,0.908,1.53,40.7,0.573,0.541,315.0,283.4
+SIGCOMM22-BNL,RB,"+PR-GT (Prognos-style, oracle HO)",12,0.844,0.844,0.0,0.414,0.415,218.5,219.0
+SIGCOMM22-BNL,RB,"+PR-GT harsh (ho_score=0.5, oracle HO)",12,0.844,0.844,0.0,0.412,0.415,216.9,219.0
+SIGCOMM22-BNL,RB,"+Ours (τ-MPC, HO-CQR)",12,0.683,0.844,19.1,0.495,0.415,266.5,219.0
+SIGCOMM22-BNL,fastMPC,"+PR-GT (Prognos-style, oracle HO)",12,3.387,3.387,0.0,0.512,0.512,232.9,233.0
+SIGCOMM22-BNL,fastMPC,"+PR-GT harsh (ho_score=0.5, oracle HO)",12,3.439,3.387,-1.5,0.508,0.512,230.4,233.0
+SIGCOMM22-BNL,fastMPC,"+Ours (τ-MPC, HO-CQR)",12,3.433,3.387,-1.3,0.628,0.512,325.8,233.0
+SIGCOMM22-BNL,robustMPC,"+PR-GT (Prognos-style, oracle HO)",12,1.289,1.289,0.0,0.469,0.469,247.4,248.2
+SIGCOMM22-BNL,robustMPC,"+PR-GT harsh (ho_score=0.5, oracle HO)",12,1.247,1.289,3.2,0.465,0.469,246.1,248.2
+SIGCOMM22-BNL,robustMPC,"+Ours (τ-MPC, HO-CQR)",12,1.405,1.289,-9.1,0.583,0.469,324.2,248.2

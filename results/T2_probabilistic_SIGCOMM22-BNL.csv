@@ -1,0 +1,27 @@
+Model,Calibration,mean |P(y<q_τ)-τ| %,80% PI coverage %,80% PI cov. near-HO %,pinball loss,80% PI width
+LightGBM-Quantile,raw,5.6,66.0,56.8,86.5,576
+LightGBM-Quantile,HO-CQR,0.2,80.5,72.7,85.5,790
+TempWave-5G-Q (quantile),raw,1.7 ± 0.3,77.2 ± 1.3,71.0 ± 1.2,84.8 ± 0.3,656 ± 11
+TempWave-5G-Q (quantile),HO-CQR,0.2 ± 0.0,79.7 ± 0.0,72.6 ± 1.2,86.0 ± 0.1,781 ± 2
+PatchTST-Q (quantile),raw,2.7 ± 0.8,77.9 ± 1.8,70.8 ± 1.9,89.3 ± 0.6,703 ± 22
+PatchTST-Q (quantile),HO-CQR,0.4 ± 0.0,80.7 ± 0.3,75.1 ± 1.8,90.2 ± 0.2,846 ± 17
+SwiftWave-5G (ours) — median head,raw,1.3 ± 0.5,77.4 ± 0.1,69.4 ± 0.6,89.9 ± 1.7,658 ± 13
+SwiftWave-5G (ours) — median head,HO-CQR,0.6 ± 0.1,79.5 ± 0.2,70.8 ± 0.5,91.0 ± 2.2,815 ± 25
+SwiftWave ablation: no regime gate (K=1),raw,1.7 ± 0.3,78.2 ± 1.2,71.1 ± 0.1,88.8 ± 0.7,680 ± 17
+SwiftWave ablation: no regime gate (K=1),HO-CQR,0.6 ± 0.1,79.8 ± 0.2,72.5 ± 0.5,89.7 ± 0.7,809 ± 11
+SwiftWave ablation: no log-residual,raw,4.1 ± 1.5,76.2 ± 1.7,65.2 ± 2.0,90.2 ± 0.9,643 ± 11
+SwiftWave ablation: no log-residual,HO-CQR,0.4 ± 0.2,79.9 ± 0.2,72.2 ± 0.3,89.9 ± 0.6,783 ± 7
+SwiftWave ablation: no multi-scale stats,raw,1.6 ± 0.2,77.0 ± 0.9,68.7 ± 2.1,90.3 ± 1.2,662 ± 4
+SwiftWave ablation: no multi-scale stats,HO-CQR,0.6 ± 0.1,79.4 ± 0.1,72.1 ± 0.3,96.5 ± 3.2,1077 ± 107
+SwiftWave-5G v2 (ours) — median head,raw,2.5 ± 1.3,76.7 ± 0.8,70.0 ± 1.3,90.7 ± 1.2,667 ± 14
+SwiftWave-5G v2 (ours) — median head,HO-CQR,0.7 ± 0.1,79.5 ± 0.1,72.0 ± 0.7,100.3 ± 3.5,1237 ± 132
+SwiftWave-5G v2 ×3-seed ensemble (ours) — median head,raw,2.1,77.5,71.5,89.6,667
+SwiftWave-5G v2 ×3-seed ensemble (ours) — median head,HO-CQR,0.7,79.6,72.3,100.7,1291
+Chronos-2 (Amazon),raw,2.3,73.7,62.5,93.7,675
+Chronos-2 (Amazon),HO-CQR,0.4,79.4,70.0,93.9,876
+Chronos-2 + radio covariates,raw,1.9,76.7,67.0,94.9,708
+Chronos-2 + radio covariates,HO-CQR,0.7,80.3,74.1,95.3,895
+TiRex (NXAI),raw,1.2,76.9,67.8,94.7,744
+TiRex (NXAI),HO-CQR,0.4,79.4,71.7,95.9,904
+Quantile-avg hybrid (SwiftWave-v2 ⊕ LightGBM-Q),raw,2.2,75.3,66.9,84.9,621
+Quantile-avg hybrid (SwiftWave-v2 ⊕ LightGBM-Q),HO-CQR,0.3,80.0,71.6,85.0,758

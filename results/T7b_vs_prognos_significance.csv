@@ -1,0 +1,25 @@
+dataset,ABR,metric,comparison,sessions,delta,ci95,p
+Lumos5G,RB,qoe,"Ours − PR-GT (Prognos-style, oracle HO)",53,3.288,"[-7.986, +15.427]",0.5962
+Lumos5G,RB,stall_pct,"Ours − PR-GT (Prognos-style, oracle HO)",53,-0.616,"[-1.176, -0.161]",0.0038
+Lumos5G,RB,qoe,"Ours − PR-GT harsh (ho_score=0.5, oracle HO)",53,2.581,"[-8.681, +14.911]",0.6828
+Lumos5G,RB,stall_pct,"Ours − PR-GT harsh (ho_score=0.5, oracle HO)",53,-0.522,"[-1.009, -0.111]",0.0078
+Lumos5G,fastMPC,qoe,"Ours − PR-GT (Prognos-style, oracle HO)",53,34.632,"[+19.038, +51.032]",0.0
+Lumos5G,fastMPC,stall_pct,"Ours − PR-GT (Prognos-style, oracle HO)",53,-0.371,"[-1.236, +0.489]",0.4062
+Lumos5G,fastMPC,qoe,"Ours − PR-GT harsh (ho_score=0.5, oracle HO)",53,34.495,"[+18.467, +50.938]",0.0
+Lumos5G,fastMPC,stall_pct,"Ours − PR-GT harsh (ho_score=0.5, oracle HO)",53,-0.285,"[-1.167, +0.593]",0.51
+Lumos5G,robustMPC,qoe,"Ours − PR-GT (Prognos-style, oracle HO)",53,31.47,"[+19.811, +44.412]",0.0
+Lumos5G,robustMPC,stall_pct,"Ours − PR-GT (Prognos-style, oracle HO)",53,-0.623,"[-1.298, -0.110]",0.0082
+Lumos5G,robustMPC,qoe,"Ours − PR-GT harsh (ho_score=0.5, oracle HO)",53,31.064,"[+19.092, +44.004]",0.0
+Lumos5G,robustMPC,stall_pct,"Ours − PR-GT harsh (ho_score=0.5, oracle HO)",53,-0.567,"[-1.237, -0.085]",0.011
+SIGCOMM22-BNL,RB,qoe,"Ours − PR-GT (Prognos-style, oracle HO)",12,48.064,"[+28.724, +67.271]",0.0
+SIGCOMM22-BNL,RB,stall_pct,"Ours − PR-GT (Prognos-style, oracle HO)",12,-0.161,"[-0.457, +0.004]",0.2188
+SIGCOMM22-BNL,RB,qoe,"Ours − PR-GT harsh (ho_score=0.5, oracle HO)",12,49.592,"[+29.700, +69.797]",0.0
+SIGCOMM22-BNL,RB,stall_pct,"Ours − PR-GT harsh (ho_score=0.5, oracle HO)",12,-0.161,"[-0.471, +0.004]",0.217
+SIGCOMM22-BNL,fastMPC,qoe,"Ours − PR-GT (Prognos-style, oracle HO)",12,92.886,"[+59.488, +129.192]",0.0
+SIGCOMM22-BNL,fastMPC,stall_pct,"Ours − PR-GT (Prognos-style, oracle HO)",12,0.046,"[-2.083, +1.771]",0.8862
+SIGCOMM22-BNL,fastMPC,qoe,"Ours − PR-GT harsh (ho_score=0.5, oracle HO)",12,95.398,"[+61.015, +133.429]",0.0
+SIGCOMM22-BNL,fastMPC,stall_pct,"Ours − PR-GT harsh (ho_score=0.5, oracle HO)",12,-0.006,"[-2.072, +1.688]",0.9464
+SIGCOMM22-BNL,robustMPC,qoe,"Ours − PR-GT (Prognos-style, oracle HO)",12,76.783,"[+52.254, +99.078]",0.0
+SIGCOMM22-BNL,robustMPC,stall_pct,"Ours − PR-GT (Prognos-style, oracle HO)",12,0.117,"[-0.642, +0.899]",0.7986
+SIGCOMM22-BNL,robustMPC,qoe,"Ours − PR-GT harsh (ho_score=0.5, oracle HO)",12,78.116,"[+53.930, +100.488]",0.0
+SIGCOMM22-BNL,robustMPC,stall_pct,"Ours − PR-GT harsh (ho_score=0.5, oracle HO)",12,0.158,"[-0.586, +0.941]",0.6768
